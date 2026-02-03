@@ -10,7 +10,7 @@
       <div class="head flex flex-row justify-between">
         <div class="title">用户登录</div>
         <div class="close cursor-pointer">
-          <img src="@/static/退出按钮.png" alt="close" class="icon" />
+          <img src="../assets/退出按钮.png" alt="close" class="icon" />
         </div>
       </div>
       <!--   head end   -->
