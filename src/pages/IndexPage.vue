@@ -1,6 +1,6 @@
 <script setup lang="ts">
 
-import PageContain from "@/components/PageContain.vue";
+import PageContain from "@/components/PageContain/PageContain.vue";
 </script>
 
 <template>
