@@ -3,7 +3,7 @@
 </script>
 
 <template>
-<div>clean</div>
+<div class="page flex flex-col"></div>
 </template>
 
 <style scoped lang="scss">
