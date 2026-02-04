@@ -1,36 +1,47 @@
 <script setup lang="ts">
 import CleanIcon from "@/assets/img.png"
-import {useRouter} from "vue-router";
 
 const props = withDefaults(defineProps<{
   icon: string,
   label: string,
-  url: string,
 }>(), {
   icon: CleanIcon,
   label: "清理卡",
-  url: "/clean"
 })
 
-const router = useRouter()
+const emit = defineEmits(["click"])
 
 /**
  * 跳转
  */
-function goto() {
-  router.push({
-    path: props.url
-  })
+function click() {
+  emit("click")
 }
 </script>
 
 <template>
-  <div @click="goto" class="comp flex flex-col align-center">
+  <div @click="click" class="comp flex flex-col align-center cursor-pointer">
     <img :src="props.icon" alt="icon" class="icon"/>
     <span class="label">{{ props.label }}</span>
   </div>
 </template>
 
-<style scoped>
+<style lang="scss" scoped>
+.comp {
+  margin-right: 4rem;
 
+  &:last-child {
+    margin-right: 0;
+  }
+
+  .icon {
+    width: 2.81rem;
+    height: 2.81rem;
+  }
+
+  .label {
+    font-size: 1.13rem;
+    font-family: Source Han Sans CN, sans-serif;
+  }
+}
 </style>
