@@ -1,5 +1,48 @@
 <script setup lang="ts">
+import {reactive, ref} from "vue";
+import {User} from "@/store/types";
+import {useUserStore} from "@/store";
+import {ElMessage, FormRules} from "element-plus";
+import {useRouter} from "vue-router";
 
+const loginForm = reactive<User>({
+  username: "",
+  password: "",
+})
+
+const userStore = useUserStore()
+const router = useRouter()
+
+const loginF = ref()
+
+/**
+ * 登录
+ */
+function login() {
+  loginF.value.validate().then(() => {
+    if (loginForm.username === "admin" && loginForm.password === "admin123") {
+      userStore.setUserInfo(loginForm)
+      ElMessage.success("登录成功")
+      router.push("/clean")
+    } else {
+      ElMessage.error("用户名或密码错误")
+    }
+  })
+}
+
+// 表单规则
+const rules = reactive<FormRules>({
+  username: [
+    {required: true, message: "请输入用户名", trigger: "blur"}
+  ],
+  password: [
+    {
+      required: true,
+      message: "请输入密码",
+      trigger: "blur"
+    }
+  ]
+})
 </script>
 
 <template>
@@ -10,22 +53,21 @@
       <div class="head flex flex-row justify-between">
         <div class="title">用户登录</div>
         <div class="close cursor-pointer">
-          <img src="../assets/退出按钮.png" alt="close" class="icon" />
+          <img src="../assets/退出按钮.png" alt="close" class="icon"/>
         </div>
       </div>
       <!--   head end   -->
       <span class="tips">请输入用户账号密码</span>
-      <el-form>
-        <el-form-item label="用户账号">
-          <el-input placeholder="请输入"/>
+      <el-form ref="loginF" :rules="rules" :model="loginForm">
+        <el-form-item label="用户账号" prop="username">
+          <el-input v-model="loginForm.username" placeholder="请输入"/>
         </el-form-item>
-        <el-form-item label="用户密码">
-          <el-input placeholder="请输入"/>
+        <el-form-item label="用户密码" prop="password">
+          <el-input @keydown.enter="login" type="password" v-model="loginForm.password" placeholder="请输入"/>
         </el-form-item>
         <el-form-item>
           <div class="flex flex-row justify-end w-full">
-            <el-button>取消</el-button>
-            <el-button type="primary">确定</el-button>
+            <el-button @click="login" type="primary">确定</el-button>
           </div>
         </el-form-item>
       </el-form>
@@ -53,8 +95,9 @@
         font-weight: 400;
         font-family: Source Han Sans CN, sans-serif;
       }
+
       .close {
-        .icon{
+        .icon {
           width: 1rem;
           height: 1rem;
         }
