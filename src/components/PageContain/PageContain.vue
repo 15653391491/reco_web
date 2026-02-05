@@ -5,6 +5,7 @@ import MarkIcon from "@/assets/img_1.png"
 import SetIcon from "@/assets/img_2.png"
 import ExitIcon from "@/assets/img_3.png"
 import {useRouter} from "vue-router";
+import {useUserStore} from "@/store";
 
 const router = useRouter()
 
@@ -15,11 +16,12 @@ const router = useRouter()
 function jumpTo(url: string) {
   router.push(url)
 }
-
+const userStore = useUserStore()
 /**
  * 退出
  */
 function exit() {
+  userStore.logout()
   router.push("/login")
 }
 </script>
@@ -30,9 +32,10 @@ function exit() {
       <div class="header flex flex-row justify-between">
         <div class="logo-con flex flex-row align-center">
           <img src="../../assets/icon.png" alt="logo" class="logo mr-10"/>
-          <span class="logo-title">分区识别测试</span>
+          <span class="logo-title mr-10">分区识别测试</span>
+          <span>{{ userStore.name}}</span>
         </div>
-        <div class="flex flex-row">
+        <div class="flex flex-row align-center">
           <menu-btn @click="jumpTo('/clean')"/>
           <menu-btn @click="jumpTo('/mark')" :icon="MarkIcon" label="瓶标"/>
           <menu-btn @click="jumpTo('/settings')" :icon="SetIcon" label="配置"/>
