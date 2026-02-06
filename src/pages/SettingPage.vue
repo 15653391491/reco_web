@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import {Refresh, CirclePlus, DocumentChecked} from "@element-plus/icons-vue";
+import ChooseRange from "@/components/chooseRange/ChooseRange.vue";
 </script>
 
 <template>
   <div class="page flex flex-col">
-<!--    -->
     <el-form inline>
       <el-form-item>
         <el-dropdown>
@@ -55,9 +55,11 @@ import {Refresh, CirclePlus, DocumentChecked} from "@element-plus/icons-vue";
       </el-form-item>
     </el-form>
     <el-splitter>
+      <!--   左侧模板 start   -->
       <el-splitter-panel size="50%" :min="500">
         <div class="left flex flex-col">
           <span>模板样式</span>
+          <!--     表单 start     -->
           <el-form>
             <el-form-item label="模板编码">
               <el-input></el-input>
@@ -66,8 +68,11 @@ import {Refresh, CirclePlus, DocumentChecked} from "@element-plus/icons-vue";
               <el-input></el-input>
             </el-form-item>
           </el-form>
+          <!--     表单 end     -->
+          <choose-range/>
         </div>
       </el-splitter-panel>
+      <!--   左侧模板 end   -->
       <el-splitter-panel :min="500">
         <div class="right flex flex-col">
           <div class="flex flex-row align-center justify-between">

@@ -40,13 +40,12 @@ const router = createRouter({
     history: createWebHistory(),
     routes,
 })
-
 // 路由守卫
 router.beforeEach((to, from, next) => {
-    const userStore = useUserStore()
     const needAuth = to.meta.requireLogin;
+    const userStore = useUserStore()
     if (needAuth) {
-        if (userStore.name !== "") {
+        if (userStore.userInfo.username !== "") {
             next()
         } else {
             ElMessage.warning("请先登录")

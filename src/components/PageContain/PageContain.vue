@@ -33,7 +33,7 @@ function exit() {
         <div class="logo-con flex flex-row align-center">
           <img src="../../assets/icon.png" alt="logo" class="logo mr-10"/>
           <span class="logo-title mr-10">分区识别测试</span>
-          <span>{{ userStore.name}}</span>
+          <span>{{ userStore.userInfo.name}}</span>
         </div>
         <div class="flex flex-row align-center">
           <menu-btn @click="jumpTo('/clean')"/>
