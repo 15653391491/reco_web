@@ -7,6 +7,7 @@ const routes: RouteRecordRaw[] = [
         path: '/',
         name: "home",
         component: () => import("@/pages/IndexPage.vue"),
+        redirect: "/settings",
         children: [
             {
                 path: "/login",
@@ -51,6 +52,7 @@ router.beforeEach((to, from, next) => {
             ElMessage.warning("请先登录")
             next({
                 path: "/login",
+                query: {redirect: to.fullPath},
             })
         }
     } else {

@@ -3,7 +3,7 @@ import {reactive, ref} from "vue";
 import {User} from "@/store/types";
 import {useUserStore} from "@/store";
 import {ElMessage, FormRules} from "element-plus";
-import {useRouter} from "vue-router";
+import {useRoute, useRouter} from "vue-router";
 
 const loginForm = reactive<User>({
   username: "",
@@ -14,6 +14,7 @@ const userStore = useUserStore()
 const router = useRouter()
 
 const loginF = ref()
+const route = useRoute()
 
 /**
  * 登录
@@ -23,7 +24,12 @@ function login() {
     if (loginForm.username === "admin" && loginForm.password === "admin123") {
       userStore.setUserInfo(loginForm)
       ElMessage.success("登录成功")
-      router.push("/clean")
+      const query = route.query
+      if (query.redirect) {
+        router.push(query.redirect)
+      } else {
+        router.push("/clean")
+      }
     } else {
       ElMessage.error("用户名或密码错误")
     }
