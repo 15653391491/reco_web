@@ -3,24 +3,53 @@
 </script>
 
 <template>
-  <div class="page flex flex-row w-full">
+  <div class="page flex flex-col">
+    <el-form inline>
+      <el-form-item>
+        <el-dropdown>
+          <template #default>
+            <div class="default flex flex-row align-center">
+              <img src="@/assets/clean/img.png" class="icon mr-10" alt="icon"/>
+              <span class="mr-10">选择模板</span>
+              <img src="@/assets/clean/img_1.png" class="icon" alt="icon_1"/>
+            </div>
+          </template>
+          <template #dropdown>
+            <el-dropdown-menu>
+              <el-dropdown-item>模板1</el-dropdown-item>
+              <el-dropdown-item>模板2</el-dropdown-item>
+            </el-dropdown-menu>
+          </template>
+        </el-dropdown>
+      </el-form-item>
+      <el-form-item>
+        <el-button type="text">
+          <template #icon>
+            <img src="@/assets/setting/img.png" class="icon mr-10" alt="icon"/>
+          </template>
+          <span>重载模板</span>
+        </el-button>
+      </el-form-item>
+      <el-form-item>
+        <el-button type="text">
+          <template #icon>
+            <img src="@/assets/setting/img_1.png" class="icon mr-10" alt="icon"/>
+          </template>
+          <span>新增模板</span>
+        </el-button>
+      </el-form-item>
+      <el-form-item>
+        <el-button type="text">
+          <template #icon>
+            <img src="@/assets/setting/img_2.png" class="icon mr-10" alt="icon"/>
+          </template>
+          <span>保存模板</span>
+        </el-button>
+      </el-form-item>
+    </el-form>
     <el-splitter>
       <el-splitter-panel size="50%" :min="500">
         <div class="left flex flex-col">
-          <el-form inline>
-            <el-form-item>
-              <el-select></el-select>
-            </el-form-item>
-            <el-form-item>
-              <span>重载模板</span>
-            </el-form-item>
-            <el-form-item>
-              <span>新增模板</span>
-            </el-form-item>
-            <el-form-item>
-              <span>保存模板</span>
-            </el-form-item>
-          </el-form>
           <span>模板样式</span>
           <el-form>
             <el-form-item label="模板编码">
@@ -63,12 +92,25 @@
     </el-splitter>
   </div>
 </template>
-
+<style scoped>
+.page {
+  --el-color-primary-light-3: rgba(48, 19, 51, 1);
+}
+</style>
 <style lang="scss" scoped>
 .page {
+  padding-top: 0.94rem;
+
+
+  .icon {
+    width: 1rem;
+    height: 1rem;
+  }
+
   .left {
     padding: .25rem;
   }
+
   .right {
     padding: .25rem;
   }
