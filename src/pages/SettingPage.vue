@@ -1,9 +1,10 @@
 <script setup lang="ts">
-
+import {Refresh, CirclePlus, DocumentChecked} from "@element-plus/icons-vue";
 </script>
 
 <template>
   <div class="page flex flex-col">
+<!--    -->
     <el-form inline>
       <el-form-item>
         <el-dropdown>
@@ -23,25 +24,31 @@
         </el-dropdown>
       </el-form-item>
       <el-form-item>
-        <el-button type="text">
+        <el-button size="small">
           <template #icon>
-            <img src="@/assets/setting/img.png" class="icon mr-10" alt="icon"/>
+            <el-icon>
+              <refresh/>
+            </el-icon>
           </template>
           <span>重载模板</span>
         </el-button>
       </el-form-item>
       <el-form-item>
-        <el-button type="text">
+        <el-button size="small">
           <template #icon>
-            <img src="@/assets/setting/img_1.png" class="icon mr-10" alt="icon"/>
+            <el-icon>
+              <circle-plus/>
+            </el-icon>
           </template>
           <span>新增模板</span>
         </el-button>
       </el-form-item>
       <el-form-item>
-        <el-button type="text">
+        <el-button size="small">
           <template #icon>
-            <img src="@/assets/setting/img_2.png" class="icon mr-10" alt="icon"/>
+            <el-icon>
+              <document-checked/>
+            </el-icon>
           </template>
           <span>保存模板</span>
         </el-button>
