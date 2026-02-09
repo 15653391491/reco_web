@@ -3,14 +3,15 @@
  * 图片框选组件
  * @description 通过canvas实现
  */
-import {ref} from "vue";
+import {reactive, ref} from "vue";
 import {UploadFile} from "element-plus";
-import {useCanvasTools} from "@/scripts/canvasTools";
+import {RangeInfo, StyleInfo, useCanvasTools} from "@/scripts/canvasTools";
 
 // 画板
 const canvas = ref()
 
-const {drawRange,draw,currImg} = useCanvasTools(canvas)
+// 绘制矩形 绘制图片
+const {drawRange, drawImg, currImg} = useCanvasTools()
 
 // --- 上传 ---
 /**
@@ -19,11 +20,11 @@ const {drawRange,draw,currImg} = useCanvasTools(canvas)
  */
 function handleUpload(file: UploadFile) {
   // --- 创建图片 ---
-  // drawImg(file.raw)
   const imgUrl = URL.createObjectURL(file.raw)
   const img = new Image()
+  const ctx = canvas.value.getContext("2d");
   img.onload = () => {
-    draw(img)
+    drawImg(img, ctx)
     URL.revokeObjectURL(imgUrl)
   }
   img.onerror = (err) => {
@@ -32,21 +33,12 @@ function handleUpload(file: UploadFile) {
   img.src = imgUrl
 }
 
-// const currImg = ref()
-//
-// /**
-//  * 绘制图片
-//  * @param img
-//  */
-// function draw(img: HTMLImageElement) {
-//   const ctx = canvas.value.getContext("2d")
-//   ctx.drawImage(img, 0, 0, canvas.value.width, canvas.value.height)
-//   currImg.value = img
-// }
-
 // --- 框选 ---
+// 起始x
 const startX = ref(0)
+// 起始y
 const startY = ref(0)
+//开始绘制
 const startRange = ref(false)
 
 /**
@@ -64,9 +56,13 @@ function handleMouseDown(event: MouseEvent) {
   }
 }
 
+// 框选区域宽
 const rangeWidth = ref(0)
+// 框选区域高
 const rangeHeight = ref(0)
+// 框选区域x
 const rangeX = ref(0)
+// 框选区域y
 const rangeY = ref(0)
 
 /**
@@ -76,12 +72,20 @@ const rangeY = ref(0)
 function handleMouseMove(event: MouseEvent) {
   if (startRange.value) {
     const ctx = canvas.value.getContext("2d")
+    // --- 计算线框位置宽高信息 ---
     const {left, top} = canvas.value.getBoundingClientRect()
-    const width = Math.abs(event.clientX - startX.value - left)
-    const height = Math.abs(event.clientY - startY.value - top)
+    const width = event.clientX - startX.value - left
+    const height = event.clientY - startY.value - top
+    const drawInfo: RangeInfo = {
+      x: startX.value,
+      y: startY.value,
+      width,
+      height
+    }
+    // --- 开始绘制框选区域 ---
     ctx.clearRect(0, 0, canvas.value.width, canvas.value.height)
-    // draw(currImg.value)
-    drawRange({startX: startX.value, startY: startY.value, width, height})
+    drawImg(currImg.value, ctx)
+    drawRange(drawInfo, ctx)
     // --- 记录区域数据 ---
     rangeX.value = startX.value
     rangeY.value = startY.value

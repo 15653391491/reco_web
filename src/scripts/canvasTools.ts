@@ -3,7 +3,7 @@
  */
 import {onMounted, ref, type Ref} from "vue";
 
-export function useCanvasTools(canvas: Ref<HTMLCanvasElement>) {
+export function useCanvasTools() {
 
 
     const defaultStyle: StyleInfo = {
@@ -17,10 +17,10 @@ export function useCanvasTools(canvas: Ref<HTMLCanvasElement>) {
      * 绘制矩形区域
      * @description 给定左上角坐标 和宽高 绘制一个矩形区域
      * @param rangeInfo 区域信息
+     * @param ctx
      * @param styleInfo 样式信息 有默认值
      */
-    function drawRange(rangeInfo: RangeInfo, styleInfo: StyleInfo = defaultStyle) {
-        const ctx = canvas.value.getContext("2d")
+    function drawRange(rangeInfo: RangeInfo, ctx: CanvasRenderingContext2D, styleInfo: StyleInfo = defaultStyle) {
         ctx.strokeStyle = styleInfo.strokeStyle
         ctx.fillStyle = styleInfo.fillStyle
         if (styleInfo.lineDash) {
@@ -37,23 +37,18 @@ export function useCanvasTools(canvas: Ref<HTMLCanvasElement>) {
     /**
      * 绘制图片
      * @param img
+     * @param ctx
      */
-    function draw(img: HTMLImageElement) {
-        const ctx = canvas.value.getContext("2d")
-        console.log("ctx", ctx)
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
+    function drawImg(img: HTMLImageElement, ctx: CanvasRenderingContext2D) {
+        ctx.drawImage(img, 0, 0, ctx.canvas.width, ctx.canvas.height)
         currImg.value = img
     }
 
     return {
         drawRange,
-        draw,
+        drawImg,
         currImg
     }
-    const ctx = ref()
-    onMounted(() => {
-ctx.value =
-    })
 }
 
 
