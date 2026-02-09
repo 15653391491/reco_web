@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {Refresh, CirclePlus, DocumentChecked} from "@element-plus/icons-vue";
-import ChooseRange from "@/components/chooseRange/ChooseRange.vue";
+import ChooseRange from "@/components/comp/chooseRange/ChooseRange.vue";
 import {UploadFile} from "element-plus";
 import {ref} from "vue";
 import type {RangeInfo} from "@/scripts/canvasTools";

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 
-import MenuBtn from "@/components/PageContain/comp/MenuBtn.vue";
+import MenuBtn from "@/components/layout/pageContain/comp/MenuBtn.vue";
 import MarkIcon from "@/assets/img_1.png"
 import SetIcon from "@/assets/img_2.png"
 import ExitIcon from "@/assets/img_3.png"
@@ -31,7 +31,7 @@ function exit() {
     <el-header>
       <div class="header flex flex-row justify-between">
         <div class="logo-con flex flex-row align-center">
-          <img src="../../assets/icon.png" alt="logo" class="logo mr-10"/>
+          <img src="@/assets/icon.png" alt="logo" class="logo mr-10"/>
           <span class="logo-title mr-10">分区识别测试</span>
           <span>{{ userStore.userInfo.name}}</span>
         </div>
