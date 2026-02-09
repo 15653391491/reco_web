@@ -1,6 +1,29 @@
 <script setup lang="ts">
 import {Refresh, CirclePlus, DocumentChecked} from "@element-plus/icons-vue";
 import ChooseRange from "@/components/chooseRange/ChooseRange.vue";
+import {UploadFile} from "element-plus";
+import {ref} from "vue";
+
+// 框选组件
+const chooseRange = ref()
+
+/**
+ * 新增模板
+ * @param file
+ */
+function addModel(file: UploadFile) {
+  // --- 创建图片 ---
+  const imgUrl = URL.createObjectURL(file.raw)
+  const img = new Image()
+  img.onload = () => {
+    chooseRange.value.loadImage(img)
+    URL.revokeObjectURL(imgUrl)
+  }
+  img.onerror = (err) => {
+    console.error(err)
+  }
+  img.src = imgUrl
+}
 </script>
 
 <template>
@@ -34,14 +57,24 @@ import ChooseRange from "@/components/chooseRange/ChooseRange.vue";
         </el-button>
       </el-form-item>
       <el-form-item>
-        <el-button size="small">
-          <template #icon>
-            <el-icon>
-              <circle-plus/>
-            </el-icon>
+        <el-upload
+          :auto-upload="false"
+          action="#"
+          accept="image/*"
+          :show-file-list="false"
+          :on-change="addModel"
+        >
+          <template #trigger>
+            <el-button size="small">
+              <template #icon>
+                <el-icon>
+                  <circle-plus/>
+                </el-icon>
+              </template>
+              <span>新增模板</span>
+            </el-button>
           </template>
-          <span>新增模板</span>
-        </el-button>
+        </el-upload>
       </el-form-item>
       <el-form-item>
         <el-button size="small">
@@ -69,7 +102,7 @@ import ChooseRange from "@/components/chooseRange/ChooseRange.vue";
             </el-form-item>
           </el-form>
           <!--     表单 end     -->
-          <choose-range/>
+          <choose-range ref="chooseRange"/>
         </div>
       </el-splitter-panel>
       <!--   左侧模板 end   -->

@@ -38,9 +38,23 @@ export function useCanvasTools() {
      * 绘制图片
      * @param img
      * @param ctx
+     * @param clear
      */
-    function drawImg(img: HTMLImageElement, ctx: CanvasRenderingContext2D) {
-        ctx.drawImage(img, 0, 0, ctx.canvas.width, ctx.canvas.height)
+    function drawImg(img: HTMLImageElement, ctx: CanvasRenderingContext2D, clear: boolean = true) {
+        if (clear) {
+            ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height)
+        }
+        // --- 计算宽高缩放比例 ---
+        const scaleX = ctx.canvas.width / img.width
+        const scaleY = ctx.canvas.height / img.height
+        // 缩放比 取较小缩放比
+        const scale = Math.min(scaleX, scaleY)
+        // 计算缩放后宽高
+        const finalWidth = img.width * scale
+        const finalHeight = img.height * scale
+        // --- 绘制图片 在画布左上角绘制 ---
+        ctx.drawImage(img, 0, 0, finalWidth, finalHeight)
+        // 记录图片信息便于下一次绘制
         currImg.value = img
     }
 

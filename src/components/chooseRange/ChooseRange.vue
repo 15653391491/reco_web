@@ -3,8 +3,7 @@
  * 图片框选组件
  * @description 通过canvas实现
  */
-import {reactive, ref} from "vue";
-import {UploadFile} from "element-plus";
+import {ref} from "vue";
 import {RangeInfo, StyleInfo, useCanvasTools} from "@/scripts/canvasTools";
 
 // 画板
@@ -13,26 +12,19 @@ const canvas = ref()
 // 绘制矩形 绘制图片
 const {drawRange, drawImg, currImg} = useCanvasTools()
 
-// --- 上传 ---
 /**
- * 上传图片并绘制
- * @param file
+ * 加载图片
+ * @param img
  */
-function handleUpload(file: UploadFile) {
-  // --- 创建图片 ---
-  const imgUrl = URL.createObjectURL(file.raw)
-  const img = new Image()
+function loadImage(img: HTMLImageElement) {
   const ctx = canvas.value.getContext("2d");
-  img.onload = () => {
-    drawImg(img, ctx)
-    URL.revokeObjectURL(imgUrl)
-  }
-  img.onerror = (err) => {
-    console.error(err)
-  }
-  img.src = imgUrl
+  drawImg(img, ctx)
+
 }
 
+defineExpose({
+  loadImage
+})
 // --- 框选 ---
 // 起始x
 const startX = ref(0)
@@ -83,7 +75,6 @@ function handleMouseMove(event: MouseEvent) {
       height
     }
     // --- 开始绘制框选区域 ---
-    ctx.clearRect(0, 0, canvas.value.width, canvas.value.height)
     drawImg(currImg.value, ctx)
     drawRange(drawInfo, ctx)
     // --- 记录区域数据 ---
@@ -111,20 +102,11 @@ function handleMouseUp() {
 </script>
 
 <template>
-  <div>
-    <el-upload
-      :auto-upload="false"
-      action="#"
-      accept="image/*"
-      :show-file-list="false"
-      :on-change="handleUpload">上传
-    </el-upload>
-    <canvas
-      @mousemove="handleMouseMove"
-      @mousedown="handleMouseDown"
-      @mouseup="handleMouseUp"
-      :width="800" :height="800" ref="canvas"></canvas>
-  </div>
+  <canvas
+    @mousemove="handleMouseMove"
+    @mousedown="handleMouseDown"
+    @mouseup="handleMouseUp"
+    :width="800" :height="800" ref="canvas"></canvas>
 </template>
 
 <style scoped lang="scss">
