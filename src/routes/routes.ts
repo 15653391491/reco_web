@@ -18,7 +18,7 @@ const routes: RouteRecordRaw[] = [
             {
                 path: "/settings",
                 name: "setting",
-                component: () => import("@/pages/SettingPage.vue"),
+                component: () => import("@/pages/settingPage/SettingPage.vue"),
                 meta: {title: "Login", requireLogin: true},
             },
             {

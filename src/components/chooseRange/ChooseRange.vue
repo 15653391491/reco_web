@@ -90,17 +90,20 @@ function handleMouseMove(event: MouseEvent) {
   }
 }
 
+const emit = defineEmits(["rangeUp"])
+
 /**
  * 鼠标抬起
  */
 function handleMouseUp() {
-  startRange.value = false
-  console.log("range", {
+  const rangeInfo: RangeInfo = {
     x: rangeX.value,
     y: rangeY.value,
     width: rangeWidth.value,
     height: rangeHeight.value,
-  })
+  }
+  startRange.value = false
+  emit("rangeUp", rangeInfo)
 }
 </script>
 
@@ -110,7 +113,7 @@ function handleMouseUp() {
       @mousemove="handleMouseMove"
       @mousedown="handleMouseDown"
       @mouseup="handleMouseUp"
-      :width="850" :height="500" ref="canvas"></canvas>
+      :width="550" :height="400" ref="canvas"></canvas>
   </div>
 </template>
 

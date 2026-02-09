@@ -3,6 +3,8 @@ import {Refresh, CirclePlus, DocumentChecked} from "@element-plus/icons-vue";
 import ChooseRange from "@/components/chooseRange/ChooseRange.vue";
 import {UploadFile} from "element-plus";
 import {ref} from "vue";
+import type {RangeInfo} from "@/scripts/canvasTools";
+import FieldForm from "@/pages/settingPage/froms/FieldForm.vue";
 
 // 框选组件
 const chooseRange = ref()
@@ -24,6 +26,29 @@ function addModel(file: UploadFile) {
   }
   img.src = imgUrl
 }
+
+
+// 提示开关
+const tipVisiable = ref(false)
+
+/**
+ * 添加字段提示
+ */
+function addFieldTip() {
+  tipVisiable.value = true
+}
+
+// 字段添加弹窗
+const filedVisiable = ref(false)
+
+/**
+ * 添加字段
+ */
+function addField(rangeInfo: RangeInfo) {
+  console.log("rangeInfo", rangeInfo)
+  filedVisiable.value = true
+
+}
 </script>
 
 <template>
@@ -33,9 +58,9 @@ function addModel(file: UploadFile) {
         <el-dropdown>
           <template #default>
             <div class="default flex flex-row align-center">
-              <img src="@/assets/clean/img.png" class="icon mr-10" alt="icon"/>
+              <img src="../../assets/clean/img.png" class="icon mr-10" alt="icon"/>
               <span class="mr-10">选择模板</span>
-              <img src="@/assets/clean/img_1.png" class="icon" alt="icon_1"/>
+              <img src="../../assets/clean/img_1.png" class="icon" alt="icon_1"/>
             </div>
           </template>
           <template #dropdown>
@@ -95,14 +120,14 @@ function addModel(file: UploadFile) {
           <!--     表单 start     -->
           <el-form inline>
             <el-form-item label="模板编码">
-              <el-input />
+              <el-input/>
             </el-form-item>
             <el-form-item label="模板名称">
-              <el-input />
+              <el-input/>
             </el-form-item>
           </el-form>
           <!--     表单 end     -->
-          <choose-range ref="chooseRange"/>
+          <choose-range @range-up="addField" ref="chooseRange"/>
         </div>
       </el-splitter-panel>
       <!--   左侧模板 end   -->
@@ -110,7 +135,7 @@ function addModel(file: UploadFile) {
         <div class="right flex flex-col">
           <div class="flex flex-row align-center justify-between">
             <span>字段列表</span>
-            <el-button type="primary">添加字段</el-button>
+            <el-button @click="addFieldTip" type="primary">添加字段</el-button>
           </div>
           <el-table>
             <el-table-column label="字段"></el-table-column>
@@ -135,6 +160,20 @@ function addModel(file: UploadFile) {
         </div>
       </el-splitter-panel>
     </el-splitter>
+    <!--  引导 start  -->
+    <el-tour v-model="tipVisiable">
+      <el-tour-step title="添加字段" description="从此处框选字段区域" :target="chooseRange.$el">
+      </el-tour-step>
+    </el-tour>
+    <!--  引导 end  -->
+    <!--  字段信息表单 start  -->
+    <el-dialog title="字段信息" v-model="filedVisiable">
+      <field-form/>
+      <template #footer>
+        <el-button type="primary">确定</el-button>
+      </template>
+    </el-dialog>
+    <!--  字段信息表单 end  -->
   </div>
 </template>
 <style scoped>
