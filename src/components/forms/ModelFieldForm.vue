@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import {reactive} from "vue";
-
+import type {ModelField} from "@/components/forms/modelTypes";
 // 表单数据
-const formData = reactive({
+const formData = reactive<ModelField>({
   field: "",
   fieldName: "",
   minSub: "1",
@@ -11,6 +11,17 @@ const formData = reactive({
   offset: 0,
   maxOffset: 0,
   fieldType: "3"
+})
+
+/**
+ * 获取表单数据
+ */
+function getFormData(): ModelField {
+  return formData;
+}
+
+defineExpose({
+  getFormData
 })
 </script>
 

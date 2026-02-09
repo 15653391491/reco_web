@@ -4,7 +4,8 @@ import ChooseRange from "@/components/comp/chooseRange/ChooseRange.vue";
 import {UploadFile} from "element-plus";
 import {ref} from "vue";
 import type {RangeInfo} from "@/scripts/canvasTools";
-import FieldForm from "@/pages/settingPage/froms/FieldForm.vue";
+import FieldForm from "@/components/forms/ModelFieldForm.vue";
+import {ModelField} from "@/components/forms/modelTypes";
 
 // 框选组件
 const chooseRange = ref()
@@ -47,6 +48,13 @@ const filedVisiable = ref(false)
 function addField(rangeInfo: RangeInfo) {
   console.log("rangeInfo", rangeInfo)
   filedVisiable.value = true
+}
+
+/**
+ *
+ * @param formData
+ */
+function submitForm(formData: ModelField) {
 
 }
 </script>
@@ -168,7 +176,7 @@ function addField(rangeInfo: RangeInfo) {
     <!--  引导 end  -->
     <!--  字段信息表单 start  -->
     <el-dialog title="字段信息" v-model="filedVisiable">
-      <field-form/>
+      <field-form ref="fieldForm"/>
       <template #footer>
         <el-button type="primary">确定</el-button>
       </template>
