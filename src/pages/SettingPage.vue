@@ -91,14 +91,14 @@ function addModel(file: UploadFile) {
       <!--   左侧模板 start   -->
       <el-splitter-panel size="50%" :min="500">
         <div class="left flex flex-col">
-          <span>模板样式</span>
+          <span class="mb-5">模板样式</span>
           <!--     表单 start     -->
-          <el-form>
+          <el-form inline>
             <el-form-item label="模板编码">
-              <el-input></el-input>
+              <el-input />
             </el-form-item>
             <el-form-item label="模板名称">
-              <el-input></el-input>
+              <el-input />
             </el-form-item>
           </el-form>
           <!--     表单 end     -->

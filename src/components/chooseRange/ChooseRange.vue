@@ -4,13 +4,14 @@
  * @description 通过canvas实现
  */
 import {ref} from "vue";
-import {RangeInfo, StyleInfo, useCanvasTools} from "@/scripts/canvasTools";
-
+import {RangeInfo, useCanvasTools} from "@/scripts/canvasTools";
+import {ElMessage} from "element-plus";
+// --- 加载图片 ---
 // 画板
 const canvas = ref()
 
 // 绘制矩形 绘制图片
-const {drawRange, drawImg, currImg} = useCanvasTools()
+const {drawRange, drawImg, currImg, scale} = useCanvasTools()
 
 /**
  * 加载图片
@@ -38,6 +39,10 @@ const startRange = ref(false)
  * @param event
  */
 function handleMouseDown(event: MouseEvent) {
+  if (!currImg.value) {
+    // ElMessage.warning("请先加载或新增一个模板")
+    return
+  }
   if (startRange.value === false) {
     const {left, top} = canvas.value.getBoundingClientRect()
     const currentX = Math.abs(event.clientX - left)
@@ -66,8 +71,8 @@ function handleMouseMove(event: MouseEvent) {
     const ctx = canvas.value.getContext("2d")
     // --- 计算线框位置宽高信息 ---
     const {left, top} = canvas.value.getBoundingClientRect()
-    const width = event.clientX - startX.value - left
-    const height = event.clientY - startY.value - top
+    const width = (event.clientX - startX.value - left)
+    const height = (event.clientY - startY.value - top)
     const drawInfo: RangeInfo = {
       x: startX.value,
       y: startY.value,
@@ -97,16 +102,16 @@ function handleMouseUp() {
     height: rangeHeight.value,
   })
 }
-
-// --- 绘制函数 ---
 </script>
 
 <template>
-  <canvas
-    @mousemove="handleMouseMove"
-    @mousedown="handleMouseDown"
-    @mouseup="handleMouseUp"
-    :width="800" :height="800" ref="canvas"></canvas>
+  <div>
+    <canvas
+      @mousemove="handleMouseMove"
+      @mousedown="handleMouseDown"
+      @mouseup="handleMouseUp"
+      :width="850" :height="500" ref="canvas"></canvas>
+  </div>
 </template>
 
 <style scoped lang="scss">
