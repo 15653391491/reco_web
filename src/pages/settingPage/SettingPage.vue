@@ -6,6 +6,8 @@ import {ref} from "vue";
 import type {RangeInfo} from "@/scripts/canvasTools";
 import FieldForm from "@/components/forms/ModelFieldForm.vue";
 import {ModelField} from "@/components/forms/modelTypes";
+import ModelFieldTable from "@/components/tables/modelFieldTable/ModelFieldTable.vue";
+// --- 新增模板 ---
 
 // 框选组件
 const chooseRange = ref()
@@ -28,6 +30,7 @@ function addModel(file: UploadFile) {
   img.src = imgUrl
 }
 
+// --- 添加字段 ---
 
 // 提示开关
 const tipVisiable = ref(false)
@@ -50,12 +53,15 @@ function addField(rangeInfo: RangeInfo) {
   filedVisiable.value = true
 }
 
-/**
- *
- * @param formData
- */
-function submitForm(formData: ModelField) {
+// 模板字段表单
+const fieldForm = ref()
 
+/**
+ * 提交表单
+ */
+function submitForm() {
+  const formData: ModelField = fieldForm.value.getFormData()
+  console.log("formData", formData)
 }
 </script>
 
@@ -139,22 +145,14 @@ function submitForm(formData: ModelField) {
         </div>
       </el-splitter-panel>
       <!--   左侧模板 end   -->
+      <!--   右侧字段 start   -->
       <el-splitter-panel :min="500">
         <div class="right flex flex-col">
           <div class="flex flex-row align-center justify-between">
             <span>字段列表</span>
             <el-button @click="addFieldTip" type="primary">添加字段</el-button>
           </div>
-          <el-table>
-            <el-table-column label="字段"></el-table-column>
-            <el-table-column label="字段名"></el-table-column>
-            <el-table-column label="主子表"></el-table-column>
-            <el-table-column label="子表"></el-table-column>
-            <el-table-column label="方向"></el-table-column>
-            <el-table-column label="偏移量"></el-table-column>
-            <el-table-column label="类型"></el-table-column>
-            <el-table-column label="操作"></el-table-column>
-          </el-table>
+          <model-field-table/>
           <div class="flex flex-row align-center justify-between">
             <span>区域列表</span>
             <el-button type="primary">添加区域</el-button>
@@ -167,6 +165,7 @@ function submitForm(formData: ModelField) {
           </el-table>
         </div>
       </el-splitter-panel>
+      <!--   右侧字段 end   -->
     </el-splitter>
     <!--  引导 start  -->
     <el-tour v-model="tipVisiable">
@@ -178,7 +177,7 @@ function submitForm(formData: ModelField) {
     <el-dialog title="字段信息" v-model="filedVisiable">
       <field-form ref="fieldForm"/>
       <template #footer>
-        <el-button type="primary">确定</el-button>
+        <el-button @click="submitForm" type="primary">确定</el-button>
       </template>
     </el-dialog>
     <!--  字段信息表单 end  -->
