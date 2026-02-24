@@ -2,7 +2,7 @@ import {defineStore} from "pinia";
 import {User} from "./types";
 
 export const useUserStore = defineStore("user", {
-    state: (): User => {
+    state: () => {
         return {
             username: "",
             password: "",
@@ -10,12 +10,21 @@ export const useUserStore = defineStore("user", {
         }
     },
     getters: {
-        userInfo: (state: User) => {
+        /**
+         * 用户信息
+         * @param state
+         */
+        userInfo: (state) => {
+            const userInfoStr = localStorage.getItem("userInfo")
+            if (userInfoStr !== null) {
+                const userInfo = JSON.parse(userInfoStr)
+                state.setUserInfo(userInfo)
+            }
             return {
                 username: state.username,
-                name: state.name
+                name: state.name,
             }
-        }
+        },
     },
     actions: {
         /**
@@ -26,6 +35,11 @@ export const useUserStore = defineStore("user", {
             this.username = user.username
             this.password = user.password
             this.name = user.username
+            localStorage.setItem("userInfo", JSON.stringify({
+                username: this.username,
+                name: this.name
+            }));
+
         },
         /**
          * 清空
@@ -34,6 +48,7 @@ export const useUserStore = defineStore("user", {
             this.username = ""
             this.password = ""
             this.name = ""
+            localStorage.removeItem("userInfo")
         }
     }
 })

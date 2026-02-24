@@ -1,0 +1,89 @@
+<script setup lang="ts">
+import {computed, reactive} from "vue";
+import type {ModelField} from "@/scripts/modelTypes";
+import {
+  dictionaryToList,
+  MinSubMap,
+  MinSub,
+  Direction,
+  DirectionMap,
+  FieldType,
+  FieldTypeMap
+} from "@/scripts/dictionary";
+// 表单数据
+const formData = reactive<ModelField>({
+  field: "",
+  fieldName: "",
+  minSub: "1",
+  subName: "",
+  direction: "3",
+  offset: 0,
+  maxOffset: 0,
+  fieldType: "3"
+})
+
+/**
+ * 获取表单数据
+ */
+function getFormData(): ModelField {
+  return formData;
+}
+
+defineExpose({
+  getFormData
+})
+
+// 主子表
+const minSubList = computed(() => {
+  return dictionaryToList(MinSub, MinSubMap)
+})
+
+// 方向
+const directionList = computed(() => {
+  return dictionaryToList(Direction, DirectionMap)
+})
+
+// 字段类型
+const fieldTypeList = computed(() => {
+  return dictionaryToList(FieldType, FieldTypeMap)
+})
+</script>
+
+<template>
+  <el-form label-width="100px" label-position="left">
+    <el-form-item label="字段">
+      <el-input v-model="formData.field"/>
+    </el-form-item>
+    <el-form-item label="字段名">
+      <el-input v-model="formData.fieldName"/>
+    </el-form-item>
+    <el-form-item label="主子表">
+      <el-select v-model="formData.minSub">
+        <el-option v-for="item in minSubList" :key="item.value" :label="item.label" :value="item.value"/>
+      </el-select>
+    </el-form-item>
+    <el-form-item label="子表名">
+      <el-input v-model="formData.subName"/>
+    </el-form-item>
+    <el-form-item label="方向">
+      <el-select v-model="formData.direction">
+        <el-option v-for="item in directionList" :key="item.value" :label="item.label" :value="item.value"/>
+      </el-select>
+    </el-form-item>
+    <el-form-item label="偏移量">
+      <el-input-number v-model="formData.offset" :precision="2"></el-input-number>
+    </el-form-item>
+    <el-form-item label="最大偏移量">
+      <el-input-number v-model="formData.maxOffset" :precision="2"></el-input-number>
+    </el-form-item>
+    <el-form-item label="字段类型">
+      <el-select v-model="formData.fieldType">
+        <el-option v-for="item in fieldTypeList" :key="item.value" :label="item.label" :value="item.value"/>
+      </el-select>
+    </el-form-item>
+  </el-form>
+</template>
+
+<style scoped lang="scss">
+
+</style>
