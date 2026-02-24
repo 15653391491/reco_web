@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import {Refresh, CirclePlus, DocumentChecked} from "@element-plus/icons-vue";
+import {Refresh, CirclePlus, DocumentChecked, Files} from "@element-plus/icons-vue";
 import ChooseRange from "@/components/comp/chooseRange/ChooseRange.vue";
 import {UploadFile} from "element-plus";
-import {ref} from "vue";
+import {reactive, ref} from "vue";
 import FieldForm from "@/components/forms/ModelFieldForm.vue";
 import {ModelField} from "@/scripts/modelTypes";
 import ModelFieldTable from "@/components/tables/modelFieldTable/ModelFieldTable.vue";
@@ -77,7 +77,14 @@ function submitForm() {
 }
 
 // --- 导出数据 ---
+// 导出工具
 const {createJsonBlob, createImageBlobFromImgElement, packBlobsToZip} = usePackageDownload()
+
+// 模型信息表单
+const modelForm = reactive({
+  name: "",
+  code: ""
+})
 
 /**
  * 保存模板
@@ -88,7 +95,8 @@ async function saveModel() {
   const currImg: HTMLImageElement = chooseRange.value.getCurrImg()
   // 模型json
   const modelJson = {
-    name: "表格数据",
+    name: modelForm.name,
+    code: modelForm.code,
     version: "1.0.0",
     createTime: dayjs().format("YYYY-MM-DD HH:mm:ss"),
     data: {
@@ -120,23 +128,17 @@ async function saveModel() {
 
 <template>
   <div class="page flex flex-col">
+    <!--  操作区域 start  -->
     <el-form inline>
       <el-form-item>
-        <el-dropdown>
-          <template #default>
-            <div class="default flex flex-row align-center">
-              <img src="../../assets/clean/img.png" class="icon mr-10" alt="icon"/>
-              <span class="mr-10">选择模板</span>
-              <img src="../../assets/clean/img_1.png" class="icon" alt="icon_1"/>
-            </div>
+        <el-button size="small">
+          <template #icon>
+            <el-icon>
+              <files/>
+            </el-icon>
           </template>
-          <template #dropdown>
-            <el-dropdown-menu>
-              <el-dropdown-item>模板1</el-dropdown-item>
-              <el-dropdown-item>模板2</el-dropdown-item>
-            </el-dropdown-menu>
-          </template>
-        </el-dropdown>
+          <span>选择模板</span>
+        </el-button>
       </el-form-item>
       <el-form-item>
         <el-button size="small">
@@ -179,6 +181,7 @@ async function saveModel() {
         </el-button>
       </el-form-item>
     </el-form>
+    <!--  操作区域 end  -->
     <el-splitter>
       <!--   左侧模板 start   -->
       <el-splitter-panel size="50%" :min="500">
@@ -187,10 +190,10 @@ async function saveModel() {
           <!--     表单 start     -->
           <el-form inline>
             <el-form-item label="模板编码">
-              <el-input/>
+              <el-input v-model="modelForm.code"/>
             </el-form-item>
             <el-form-item label="模板名称">
-              <el-input/>
+              <el-input v-model="modelForm.name"/>
             </el-form-item>
           </el-form>
           <!--     表单 end     -->

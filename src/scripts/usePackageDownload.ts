@@ -38,7 +38,7 @@ export function usePackageDownload() {
     ): Promise<boolean> {
         // 默认配置
         const {
-            zipFileName = `bundle_${new Date().getTime()}.zip`,
+            zipFileName = `model_${new Date().getTime()}.zip`,
             compressionLevel = 6,
             enableLog = true
         } = options;
