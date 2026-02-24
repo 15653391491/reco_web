@@ -13,8 +13,16 @@ function addRow(row: ModelField) {
   tableData.value.push(row)
 }
 
+/**
+ * 获取表格数据
+ */
+function getTableData() {
+  return tableData.value
+}
+
 defineExpose({
-  addRow
+  addRow,
+  getTableData,
 })
 </script>
 

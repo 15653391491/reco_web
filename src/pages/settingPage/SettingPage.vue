@@ -2,14 +2,15 @@
 import {Refresh, CirclePlus, DocumentChecked} from "@element-plus/icons-vue";
 import ChooseRange from "@/components/comp/chooseRange/ChooseRange.vue";
 import {UploadFile} from "element-plus";
-import {onMounted, ref} from "vue";
+import {ref} from "vue";
 import type {RangeInfo} from "@/scripts/canvasTools";
 import FieldForm from "@/components/forms/ModelFieldForm.vue";
 import {ModelField} from "@/scripts/modelTypes";
 import ModelFieldTable from "@/components/tables/modelFieldTable/ModelFieldTable.vue";
-import {dictionaryToList, MinSub, MinSubMap} from "@/scripts/dictionary";
-// --- 新增模板 ---
 
+// --- 新增模板 ---
+// 模板加载完成标识
+const modelLoadedFlag = ref(false);
 // 框选组件
 const chooseRange = ref()
 
@@ -18,12 +19,14 @@ const chooseRange = ref()
  * @param file
  */
 function addModel(file: UploadFile) {
+  modelLoadedFlag.value = false;
   // --- 创建图片 ---
   const imgUrl = URL.createObjectURL(file.raw)
   const img = new Image()
   img.onload = () => {
     chooseRange.value.loadImage(img)
     URL.revokeObjectURL(imgUrl)
+    modelLoadedFlag.value = true
   }
   img.onerror = (err) => {
     console.error(err)
@@ -49,9 +52,10 @@ const filedVisiable = ref(false)
 /**
  * 添加字段
  */
-function addField(rangeInfo: RangeInfo) {
-  console.log("rangeInfo", rangeInfo)
-  filedVisiable.value = true
+function addField() {
+  if (modelLoadedFlag.value) {
+    filedVisiable.value = true
+  }
 }
 
 // 模板字段表单
@@ -65,12 +69,33 @@ const modelFieldTable = ref()
 function submitForm() {
   const formData: ModelField = fieldForm.value.getFormData()
   modelFieldTable.value.addRow(formData)
+  filedVisiable.value = false
 }
 
-onMounted(() => {
-  const minSubList = dictionaryToList(MinSub, MinSubMap)
-  console.log(minSubList)
-})
+// --- 导出数据 ---
+/**
+ * 保存模板
+ */
+function saveModel() {
+  const tableData = modelFieldTable.value.getTableData()
+  const exportJson = {
+    name: "表格数据",
+    version: "1.0.0",
+    createTime: new Date().toLocaleString(),
+    data: tableData,
+  }
+  const jsonString = JSON.stringify(exportJson)
+  const blob = new Blob([jsonString], {type: "application/json;charset=utf-8"})
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement("a")
+  link.href = url
+  link.download = "model.json"
+  link.style.display = "none"
+  link.click()
+  document.body.removeChild(link)
+  URL.revokeObjectURL(url)
+  console.log("tableData", tableData)
+}
 </script>
 
 <template>
@@ -124,7 +149,7 @@ onMounted(() => {
         </el-upload>
       </el-form-item>
       <el-form-item>
-        <el-button size="small">
+        <el-button @click="saveModel" size="small">
           <template #icon>
             <el-icon>
               <document-checked/>
