@@ -84,12 +84,15 @@ const {exportJson} = useExportJson()
  */
 function saveModel() {
   const data = modelFieldTable.value.getTableData()
+  const imgBase64 = chooseRange.value.getCurrImg()
+  console.log("base64", imgBase64)
   const modelJson = {
     name: "表格数据",
     version: "1.0.0",
     createTime: dayjs().format("YYYY-MM-DD HH:mm:ss"),
     data: {
       data,
+      img: imgBase64
     },
   }
   exportJson(modelJson)

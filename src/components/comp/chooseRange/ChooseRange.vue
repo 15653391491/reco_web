@@ -5,7 +5,6 @@
  */
 import {ref} from "vue";
 import {RangeInfo, useCanvasTools} from "@/scripts/canvasTools";
-import {ElMessage} from "element-plus";
 // --- 加载图片 ---
 // 画板
 const canvas = ref()
@@ -20,11 +19,11 @@ const {drawRange, drawImg, currImg, scale} = useCanvasTools()
 function loadImage(img: HTMLImageElement) {
   const ctx = canvas.value.getContext("2d");
   drawImg(img, ctx)
-
 }
 
 defineExpose({
-  loadImage
+  loadImage,
+  getCurrImg
 })
 // --- 框选 ---
 // 起始x
@@ -40,7 +39,6 @@ const startRange = ref(false)
  */
 function handleMouseDown(event: MouseEvent) {
   if (!currImg.value) {
-    // ElMessage.warning("请先加载或新增一个模板")
     return
   }
   if (startRange.value === false) {
@@ -104,6 +102,13 @@ function handleMouseUp() {
   }
   startRange.value = false
   emit("rangeUp", rangeInfo)
+}
+
+/**
+ * 获取当前图片的base64格式
+ */
+function getCurrImg() {
+  return canvas.value.toDataURL("image/png", 1);
 }
 </script>
 

@@ -48,7 +48,7 @@ export function useCanvasTools() {
     }
 
     // 当前绘制的图片 Ref
-    const currImg = ref()
+    const currImg = ref<HTMLImageElement>()
 
     // 缩放比
     const scale = ref(1)
@@ -76,6 +76,10 @@ export function useCanvasTools() {
         ctx.drawImage(img, 0, 0, finalWidth, finalHeight)
         // 记录图片信息便于下一次绘制
         currImg.value = img
+    }
+
+    function imgToBase64() {
+
     }
 
     return {
