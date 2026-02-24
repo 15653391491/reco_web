@@ -108,7 +108,7 @@ function handleMouseUp() {
  * 获取当前图片的base64格式
  */
 function getCurrImg() {
-  return canvas.value.toDataURL("image/png", 1);
+  return currImg.value
 }
 </script>
 

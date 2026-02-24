@@ -6,8 +6,8 @@ import {ref} from "vue";
 import FieldForm from "@/components/forms/ModelFieldForm.vue";
 import {ModelField} from "@/scripts/modelTypes";
 import ModelFieldTable from "@/components/tables/modelFieldTable/ModelFieldTable.vue";
-import {useExportJson} from "@/scripts/useExportJson";
 import dayjs from "dayjs"
+import {usePackageDownload, type BlobToZipItem, type BlobZipOptions} from "@/scripts/usePackageDownload.ts";
 // --- 新增模板 ---
 // 模板加载完成标识
 const modelLoadedFlag = ref(false);
@@ -77,25 +77,45 @@ function submitForm() {
 }
 
 // --- 导出数据 ---
-const {exportJson} = useExportJson()
+const {createJsonBlob, createImageBlobFromImgElement, packBlobsToZip} = usePackageDownload()
 
 /**
  * 保存模板
  */
-function saveModel() {
+async function saveModel() {
   const data = modelFieldTable.value.getTableData()
-  const imgBase64 = chooseRange.value.getCurrImg()
-  console.log("base64", imgBase64)
+  // 当前图片
+  const currImg: HTMLImageElement = chooseRange.value.getCurrImg()
+  // 模型json
   const modelJson = {
     name: "表格数据",
     version: "1.0.0",
     createTime: dayjs().format("YYYY-MM-DD HH:mm:ss"),
     data: {
-      data,
-      img: imgBase64
+      img: "cover.png",
+      data
     },
   }
-  exportJson(modelJson)
+
+  // --- 准备打包文件 ---
+  // json
+  const jsonBlob: Blob = createJsonBlob(modelJson)
+  // 图片
+  const imgBlob: Blob = await createImageBlobFromImgElement(currImg, "png", 1.0)
+  let blobList: BlobToZipItem[] = [
+    {
+      path: "/model.json",
+      blob: jsonBlob,
+      remark: "model.json"
+    },
+    {
+      path: "/cover.png",
+      blob: imgBlob,
+      remark: "cover.png"
+    }
+  ];
+  packBlobsToZip(blobList);
+
 }
 </script>
 
