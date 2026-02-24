@@ -4,7 +4,8 @@
  * @description 通过canvas实现
  */
 import {ref} from "vue";
-import {RangeInfo, useCanvasTools} from "@/scripts/canvasTools";
+import {type RangeInfo, useCanvasTools, type RangeInfoListItem} from "@/scripts/canvasTools";
+import {useTools} from "@/scripts/useTools.ts";
 // --- 加载图片 ---
 // 画板
 const canvas = ref()
@@ -79,6 +80,9 @@ function handleMouseMove(event: MouseEvent) {
     }
     // --- 开始绘制框选区域 ---
     drawImg(currImg.value, ctx)
+    rangeList.value.forEach(range => {
+      drawRange(range, ctx)
+    })
     drawRange(drawInfo, ctx)
     // --- 记录区域数据 ---
     rangeX.value = startX.value
@@ -89,18 +93,22 @@ function handleMouseMove(event: MouseEvent) {
 }
 
 const emit = defineEmits(["rangeUp"])
+const rangeList = ref<RangeInfoListItem[]>([])
+const {generateId} = useTools()
 
 /**
  * 鼠标抬起
  */
 function handleMouseUp() {
-  const rangeInfo: RangeInfo = {
+  const rangeInfo: RangeInfoListItem = {
     x: rangeX.value,
     y: rangeY.value,
     width: rangeWidth.value,
     height: rangeHeight.value,
+    id: generateId("range")
   }
   startRange.value = false
+  rangeList.value.push(rangeInfo)
   emit("rangeUp", rangeInfo)
 }
 

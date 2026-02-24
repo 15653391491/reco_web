@@ -115,7 +115,6 @@ async function saveModel() {
     }
   ];
   packBlobsToZip(blobList);
-
 }
 </script>
 

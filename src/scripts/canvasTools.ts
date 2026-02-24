@@ -114,3 +114,10 @@ export interface StyleInfo {
     // 虚线配置
     lineDashOption: Array<number>
 }
+
+/**
+ * 框选区域列表项
+ */
+export interface RangeInfoListItem extends RangeInfo {
+    id: string
+}
