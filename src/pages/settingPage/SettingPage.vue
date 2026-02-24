@@ -2,11 +2,12 @@
 import {Refresh, CirclePlus, DocumentChecked} from "@element-plus/icons-vue";
 import ChooseRange from "@/components/comp/chooseRange/ChooseRange.vue";
 import {UploadFile} from "element-plus";
-import {ref} from "vue";
+import {onMounted, ref} from "vue";
 import type {RangeInfo} from "@/scripts/canvasTools";
 import FieldForm from "@/components/forms/ModelFieldForm.vue";
-import {ModelField} from "@/components/forms/modelTypes";
+import {ModelField} from "@/scripts/modelTypes";
 import ModelFieldTable from "@/components/tables/modelFieldTable/ModelFieldTable.vue";
+import {dictionaryToList, MinSub, MinSubMap} from "@/scripts/dictionary";
 // --- 新增模板 ---
 
 // 框选组件
@@ -55,14 +56,21 @@ function addField(rangeInfo: RangeInfo) {
 
 // 模板字段表单
 const fieldForm = ref()
+// 字段列表
+const modelFieldTable = ref()
 
 /**
  * 提交表单
  */
 function submitForm() {
   const formData: ModelField = fieldForm.value.getFormData()
-  console.log("formData", formData)
+  modelFieldTable.value.addRow(formData)
 }
+
+onMounted(() => {
+  const minSubList = dictionaryToList(MinSub, MinSubMap)
+  console.log(minSubList)
+})
 </script>
 
 <template>
@@ -152,7 +160,7 @@ function submitForm() {
             <span>字段列表</span>
             <el-button @click="addFieldTip" type="primary">添加字段</el-button>
           </div>
-          <model-field-table/>
+          <model-field-table ref="modelFieldTable"/>
           <div class="flex flex-row align-center justify-between">
             <span>区域列表</span>
             <el-button type="primary">添加区域</el-button>

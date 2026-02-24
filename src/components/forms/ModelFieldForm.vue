@@ -1,6 +1,15 @@
 <script setup lang="ts">
-import {reactive} from "vue";
-import type {ModelField} from "@/components/forms/modelTypes";
+import {computed, reactive} from "vue";
+import type {ModelField} from "@/scripts/modelTypes";
+import {
+  dictionaryToList,
+  MinSubMap,
+  MinSub,
+  Direction,
+  DirectionMap,
+  FieldType,
+  FieldTypeMap
+} from "@/scripts/dictionary";
 // 表单数据
 const formData = reactive<ModelField>({
   field: "",
@@ -23,6 +32,21 @@ function getFormData(): ModelField {
 defineExpose({
   getFormData
 })
+
+// 主子表
+const minSubList = computed(() => {
+  return dictionaryToList(MinSub, MinSubMap)
+})
+
+// 方向
+const directionList = computed(() => {
+  return dictionaryToList(Direction, DirectionMap)
+})
+
+// 字段类型
+const fieldTypeList = computed(() => {
+  return dictionaryToList(FieldType, FieldTypeMap)
+})
 </script>
 
 <template>
@@ -35,8 +59,7 @@ defineExpose({
     </el-form-item>
     <el-form-item label="主子表">
       <el-select v-model="formData.minSub">
-        <el-option value="1" label="主表"></el-option>
-        <el-option value="2" label="子表"></el-option>
+        <el-option v-for="item in minSubList" :key="item.value" :label="item.label" :value="item.value"/>
       </el-select>
     </el-form-item>
     <el-form-item label="子表名">
@@ -44,11 +67,7 @@ defineExpose({
     </el-form-item>
     <el-form-item label="方向">
       <el-select v-model="formData.direction">
-        <el-option value="1" label="无"></el-option>
-        <el-option value="2" label="向上"></el-option>
-        <el-option value="3" label="向下"></el-option>
-        <el-option value="4" label="向左"></el-option>
-        <el-option value="5" label="向右"></el-option>
+        <el-option v-for="item in directionList" :key="item.value" :label="item.label" :value="item.value"/>
       </el-select>
     </el-form-item>
     <el-form-item label="偏移量">
@@ -59,14 +78,7 @@ defineExpose({
     </el-form-item>
     <el-form-item label="字段类型">
       <el-select v-model="formData.fieldType">
-        <el-option value="1" label="条形码"></el-option>
-        <el-option value="2" label="二维码"></el-option>
-        <el-option value="3" label="文本"></el-option>
-        <el-option value="4" label="数值"></el-option>
-        <el-option value="5" label="开关"></el-option>
-        <el-option value="6" label="单选"></el-option>
-        <el-option value="7" label="多选"></el-option>
-        <el-option value="8" label="图片"></el-option>
+        <el-option v-for="item in fieldTypeList" :key="item.value" :label="item.label" :value="item.value"/>
       </el-select>
     </el-form-item>
   </el-form>
