@@ -3,11 +3,11 @@ import {Refresh, CirclePlus, DocumentChecked} from "@element-plus/icons-vue";
 import ChooseRange from "@/components/comp/chooseRange/ChooseRange.vue";
 import {UploadFile} from "element-plus";
 import {ref} from "vue";
-import type {RangeInfo} from "@/scripts/canvasTools";
 import FieldForm from "@/components/forms/ModelFieldForm.vue";
 import {ModelField} from "@/scripts/modelTypes";
 import ModelFieldTable from "@/components/tables/modelFieldTable/ModelFieldTable.vue";
-
+import {useExportJson} from "@/scripts/useExportJson";
+import dayjs from "dayjs"
 // --- 新增模板 ---
 // 模板加载完成标识
 const modelLoadedFlag = ref(false);
@@ -49,12 +49,16 @@ function addFieldTip() {
 // 字段添加弹窗
 const filedVisiable = ref(false)
 
+// 当前区域信息
+const curr_rangeInfo = ref<RangeInfo>()
+
 /**
  * 添加字段
  */
-function addField() {
+function addField(rangeData: RangeInfo) {
   if (modelLoadedFlag.value) {
     filedVisiable.value = true
+    curr_rangeInfo.value = rangeData
   }
 }
 
@@ -68,33 +72,27 @@ const modelFieldTable = ref()
  */
 function submitForm() {
   const formData: ModelField = fieldForm.value.getFormData()
-  modelFieldTable.value.addRow(formData)
+  modelFieldTable.value.addRow({...formData, rangeInfo: curr_rangeInfo.value})
   filedVisiable.value = false
 }
 
 // --- 导出数据 ---
+const {exportJson} = useExportJson()
+
 /**
  * 保存模板
  */
 function saveModel() {
-  const tableData = modelFieldTable.value.getTableData()
-  const exportJson = {
+  const data = modelFieldTable.value.getTableData()
+  const modelJson = {
     name: "表格数据",
     version: "1.0.0",
-    createTime: new Date().toLocaleString(),
-    data: tableData,
+    createTime: dayjs().format("YYYY-MM-DD HH:mm:ss"),
+    data: {
+      data,
+    },
   }
-  const jsonString = JSON.stringify(exportJson)
-  const blob = new Blob([jsonString], {type: "application/json;charset=utf-8"})
-  const url = URL.createObjectURL(blob)
-  const link = document.createElement("a")
-  link.href = url
-  link.download = "model.json"
-  link.style.display = "none"
-  link.click()
-  document.body.removeChild(link)
-  URL.revokeObjectURL(url)
-  console.log("tableData", tableData)
+  exportJson(modelJson)
 }
 </script>
 
