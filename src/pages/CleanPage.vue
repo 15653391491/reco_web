@@ -42,7 +42,6 @@ function loadJson(jsonStr: string) {
   const jsonData = JSON.parse(jsonStr)
   labels.value = jsonData.data.data
   curr_model.value = jsonData.name
-  console.log(labels.value)
   const rangeInfoList: RangeInfoListItem[] = labels.value.map(label => {
     return label.rangeInfo
   })
