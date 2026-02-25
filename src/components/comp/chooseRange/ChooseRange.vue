@@ -24,7 +24,9 @@ function loadImage(img: HTMLImageElement) {
 
 defineExpose({
   loadImage,
-  getCurrImg
+  getCurrImg,
+  loadRangeInfo,
+  loadImageFromModel
 })
 // --- 框选 ---
 // 起始x
@@ -62,6 +64,17 @@ const rangeX = ref(0)
 const rangeY = ref(0)
 
 /**
+ * 重新绘制
+ */
+function reDraw() {
+  const ctx = canvas.value.getContext("2d");
+  drawImg(currImg.value, ctx)
+  rangeList.value.forEach(range => {
+    drawRange(range, ctx)
+  })
+}
+
+/**
  * 鼠标移动
  * @param event
  */
@@ -79,10 +92,7 @@ function handleMouseMove(event: MouseEvent) {
       height
     }
     // --- 开始绘制框选区域 ---
-    drawImg(currImg.value, ctx)
-    rangeList.value.forEach(range => {
-      drawRange(range, ctx)
-    })
+    reDraw()
     drawRange(drawInfo, ctx)
     // --- 记录区域数据 ---
     rangeX.value = startX.value
@@ -93,6 +103,7 @@ function handleMouseMove(event: MouseEvent) {
 }
 
 const emit = defineEmits(["rangeUp"])
+// 区域列表信息
 const rangeList = ref<RangeInfoListItem[]>([])
 const {generateId} = useTools()
 
@@ -113,10 +124,27 @@ function handleMouseUp() {
 }
 
 /**
+ * 加载区域信息列表
+ * @param rangeInfoList
+ */
+function loadRangeInfo(rangeInfoList: RangeInfoListItem[]) {
+  rangeList.value = rangeInfoList
+}
+
+/**
  * 获取当前图片的base64格式
  */
 function getCurrImg() {
   return currImg.value
+}
+
+/**
+ * 从模型加载图片
+ * @param image
+ */
+function loadImageFromModel(image: HTMLImageElement) {
+  currImg.value = image
+  reDraw()
 }
 </script>
 

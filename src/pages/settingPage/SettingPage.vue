@@ -7,7 +7,10 @@ import FieldForm from "@/components/forms/ModelFieldForm.vue";
 import {ModelField} from "@/scripts/modelTypes";
 import ModelFieldTable from "@/components/tables/modelFieldTable/ModelFieldTable.vue";
 import dayjs from "dayjs"
-import {usePackageDownload, type BlobToZipItem, type BlobZipOptions} from "@/scripts/usePackageDownload.ts";
+import {usePackageDownload, type BlobToZipItem} from "@/scripts/usePackageDownload.ts";
+import JSZip from "jszip";
+import {RangeInfoListItem} from "@/scripts/canvasTools.ts";
+
 // --- 新增模板 ---
 // 模板加载完成标识
 const modelLoadedFlag = ref(false);
@@ -129,6 +132,61 @@ async function saveModel() {
       loading.value = false
     })
 }
+
+//  --- 加载模板 ---
+
+/**
+ * 加载模板
+ * @param file
+ */
+async function loadModel(file: UploadFile) {
+  loading.value = true
+  const zip = new JSZip()
+  const zipContent = await zip.loadAsync(file.raw)
+  for (let fileName of Object.keys(zipContent.files)) {
+    const fileObj = zipContent.files[fileName]
+    if (fileName.endsWith(".json")) {
+      const jsonText = await fileObj.async("text")
+      loadFormData(jsonText)
+    } else if (fileName.endsWith(".png")) {
+      const arrayBuffer = await fileObj.async("arraybuffer")
+      loadCoverData(arrayBuffer)
+    }
+  }
+  loading.value = false
+}
+
+/**
+ * 加载模版json
+ * @param jsonText
+ */
+function loadFormData(jsonText: string) {
+  const jsonData = JSON.parse(jsonText)
+  modelForm.name = jsonData.name
+  modelForm.code = jsonData.code
+  const tableData = jsonData.data.data
+  modelFieldTable.value.loadTableData(tableData)
+  const rangeInfoList: RangeInfoListItem[] = tableData.map(item => {
+    return item.rangeInfo
+  })
+  chooseRange.value.loadRangeInfo(rangeInfoList)
+}
+
+/**
+ * 加载图片信息
+ * @param imgData
+ */
+function loadCoverData(imgData: ArrayBuffer) {
+  const blob = new Blob([imgData], {type: "image/png"})
+  const blobUrl = URL.createObjectURL(blob)
+  const imgEl = new Image()
+  imgEl.src = blobUrl
+  imgEl.alt = ""
+  imgEl.onload = () => {
+    chooseRange.value.loadImageFromModel(imgEl)
+    URL.revokeObjectURL(blobUrl)
+  }
+}
 </script>
 
 <template>
@@ -136,14 +194,24 @@ async function saveModel() {
     <!--  操作区域 start  -->
     <el-form inline>
       <el-form-item>
-        <el-button size="small">
-          <template #icon>
-            <el-icon>
-              <files/>
-            </el-icon>
+        <el-upload
+          :auto-upload="false"
+          action="#"
+          accept=".zip"
+          :show-file-list="false"
+          :on-change="loadModel"
+        >
+          <template #trigger>
+            <el-button size="small">
+              <template #icon>
+                <el-icon>
+                  <files/>
+                </el-icon>
+              </template>
+              <span>选择模板</span>
+            </el-button>
           </template>
-          <span>选择模板</span>
-        </el-button>
+        </el-upload>
       </el-form-item>
       <el-form-item>
         <el-button size="small">
@@ -208,7 +276,7 @@ async function saveModel() {
       <!--   左侧模板 end   -->
       <!--   右侧字段 start   -->
       <el-splitter-panel :min="500">
-        <div class="right flex flex-col">
+        <div class="right flex flex-col" v-loading="loading">
           <div class="flex flex-row align-center justify-between">
             <span>字段列表</span>
             <el-button @click="addFieldTip" type="primary">添加字段</el-button>
