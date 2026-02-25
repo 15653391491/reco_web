@@ -85,6 +85,7 @@ const modelForm = reactive({
   name: "",
   code: ""
 })
+const loading = ref<boolean>(false)
 
 /**
  * 保存模板
@@ -106,6 +107,7 @@ async function saveModel() {
   }
 
   // --- 准备打包文件 ---
+  loading.value = true
   // json
   const jsonBlob: Blob = createJsonBlob(modelJson)
   // 图片
@@ -122,7 +124,10 @@ async function saveModel() {
       remark: "cover.png"
     }
   ];
-  packBlobsToZip(blobList);
+  packBlobsToZip(blobList)
+    .finally(() => {
+      loading.value = false
+    })
 }
 </script>
 
@@ -185,7 +190,7 @@ async function saveModel() {
     <el-splitter>
       <!--   左侧模板 start   -->
       <el-splitter-panel size="50%" :min="500">
-        <div class="left flex flex-col">
+        <div class="left flex flex-col" v-loading="loading">
           <span class="mb-5">模板样式</span>
           <!--     表单 start     -->
           <el-form inline>
