@@ -1,4 +1,70 @@
 <script setup lang="ts">
+/**
+ * 模版识别界面
+ * @description 根据模板识别
+ */
+
+import {Files} from "@element-plus/icons-vue";
+import RecoRange from "@/components/comp/recoRange/RecoRange.vue";
+import {ref} from "vue";
+import {UploadFile} from "element-plus";
+import JSZip from "jszip";
+import {RangeInfoListItem} from "@/scripts/canvasTools.ts";
+
+// --- 加载模型 ---
+
+// 当前模型
+const curr_model = ref<string>("")
+
+/**
+ * 加载模型
+ * @param file
+ */
+async function handleLoadModel(file: UploadFile) {
+  const zip = new JSZip()
+  const zipContent = await zip.loadAsync(file.raw)
+  for (let fileName of Object.keys(zipContent.files)) {
+    const fileObj = zipContent.files[fileName]
+    if (fileName.endsWith(".json")) {
+      const jsonText = await fileObj.async("text")
+      loadJson(jsonText)
+    }
+  }
+}
+
+const labels = ref([])
+
+/**
+ * 加载json
+ * @param jsonStr
+ */
+function loadJson(jsonStr: string) {
+  const jsonData = JSON.parse(jsonStr)
+  labels.value = jsonData.data.data
+  curr_model.value = jsonData.name
+  console.log(labels.value)
+  const rangeInfoList: RangeInfoListItem[] = labels.value.map(label => {
+    return label.rangeInfo
+  })
+  recoRange.value.loadRangeList(rangeInfoList)
+}
+
+// --- 识别 ---
+const recoRange = ref()
+
+/**
+ * 上传图片
+ * @param file
+ */
+function handleUploadImage(file: UploadFile) {
+  const imgUrl = URL.createObjectURL(file.raw)
+  const img = new Image()
+  img.onload = () => {
+    recoRange.value.loadImage(img)
+    URL.revokeObjectURL(imgUrl)
+  }
+  img.src = imgUrl
+}
 
 </script>
 
@@ -6,34 +72,27 @@
   <div class="page flex flex-col">
     <!--  选择模板 start  -->
     <div class="choose-model flex flex-row justify-end mb-10">
-      <el-dropdown>
-        <template #default>
-          <div class="default flex flex-row align-center">
-            <img src="@/assets/clean/img.png" class="icon mr-10" alt="icon"/>
-            <span class="mr-10">选择模板</span>
-            <img src="@/assets/clean/img_1.png" class="icon" alt="icon_1"/>
-          </div>
+      <span class="mr-5">{{ curr_model }}</span>
+      <el-upload
+        :auto-upload="false"
+        action="#"
+        accept=".zip"
+        :show-file-list="false"
+        :on-change="handleLoadModel"
+      >
+        <template #trigger>
+          <el-button size="small">
+            <template #icon>
+              <el-icon>
+                <files/>
+              </el-icon>
+            </template>
+            <span>选择模板</span>
+          </el-button>
         </template>
-        <template #dropdown>
-          <el-dropdown-menu>
-            <el-dropdown-item>模板1</el-dropdown-item>
-            <el-dropdown-item>模板2</el-dropdown-item>
-          </el-dropdown-menu>
-        </template>
-      </el-dropdown>
+      </el-upload>
     </div>
     <!--  选择模板 end  -->
-    <!--  扫描结果表头 start  -->
-    <div class="table-head flex flex-row justify-between mb-5">
-      <span>扫描结果清单</span>
-      <el-button type="primary" size="small">
-        <template #icon>
-          <img src="@/assets/clean/img_2.png" class="add-icon" alt="icon"/>
-        </template>
-        提交
-      </el-button>
-    </div>
-    <!--  扫描结果表头 end  -->
     <el-table class="mb-10">
       <el-table-column label="序列号"></el-table-column>
       <el-table-column label="包装袋类型"></el-table-column>
@@ -49,45 +108,27 @@
       <!--   扫描区 start   -->
       <div class="sm flex flex-col mr-5">
         <span class="label mb-5">扫描区</span>
-        <div class="range"></div>
+        <el-upload
+          :auto-upload="false"
+          action="#"
+          accept="image/*"
+          :show-file-list="false"
+          :on-change="handleUploadImage"
+        >
+          <template #trigger>
+            <reco-range ref="recoRange"/>
+          </template>
+        </el-upload>
       </div>
       <!--   扫描区 end   -->
       <div class="flex flex-col">
-        <div class="flex flex-row justify-between mb-5">
-          <span>扫描结果</span>
-          <el-button size="small" type="primary">确认</el-button>
-        </div>
         <div class="flex flex-col">
           <!--     扫描结果 start     -->
-          <!--          <div class="result-item flex flex-row align-center">-->
-          <!--            <span class="label">三标签</span>-->
-          <!--            <el-input/>-->
-          <!--            <div class="label">三标签</div>-->
-          <!--            <el-input/>-->
-          <!--          </div>-->
-          <el-form class="result-item" inline>
-            <el-form-item label="三标签">
-              <el-input class="input"/>
-            </el-form-item>
-            <el-form-item label="三标签">
-              <el-input class="input"/>
-            </el-form-item>
-            <el-form-item label="三标签">
-              <el-input class="input"/>
-            </el-form-item>
-            <el-form-item label="三标签">
-              <el-input class="input"/>
-            </el-form-item>
-            <el-form-item label="三标签">
-              <el-input class="input"/>
-            </el-form-item>
-            <el-form-item label="三标签">
-              <el-input class="input"/>
-            </el-form-item>
-            <el-form-item label="三标签">
-              <el-input class="input"/>
-            </el-form-item>
-          </el-form>
+          <el-descriptions title="扫描结果" :column="3" border>
+            <el-descriptions-item v-for="(label, index) in labels" :key="index" :label="label.fieldName">
+              1
+            </el-descriptions-item>
+          </el-descriptions>
           <!--     扫描结果 end     -->
         </div>
       </div>
