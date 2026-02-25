@@ -20,9 +20,18 @@ function getTableData() {
   return tableData.value
 }
 
+/**
+ * 加载表格数据
+ * @param initData
+ */
+function loadTableData(initData: Array<ModelField>) {
+  tableData.value = initData
+}
+
 defineExpose({
   addRow,
   getTableData,
+  loadTableData,
 })
 </script>
 
