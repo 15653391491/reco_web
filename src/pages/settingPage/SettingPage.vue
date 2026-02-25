@@ -185,6 +185,7 @@ function loadCoverData(imgData: ArrayBuffer) {
   imgEl.onload = () => {
     chooseRange.value.loadImageFromModel(imgEl)
     URL.revokeObjectURL(blobUrl)
+    modelLoadedFlag.value = true
   }
 }
 </script>
