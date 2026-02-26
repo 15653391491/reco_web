@@ -6,10 +6,11 @@
 
 import {Files} from "@element-plus/icons-vue";
 import RecoRange from "@/components/comp/recoRange/RecoRange.vue";
-import {ref} from "vue";
+import {onMounted, ref} from "vue";
 import {UploadFile} from "element-plus";
 import JSZip from "jszip";
 import {RangeInfoListItem} from "@/scripts/canvasTools.ts";
+import {useWebSocket} from "@/scripts/useWebsocket.ts";
 
 // --- 加载模型 ---
 
@@ -61,10 +62,18 @@ function handleUploadImage(file: UploadFile) {
   img.onload = () => {
     recoRange.value.loadImage(img)
     URL.revokeObjectURL(imgUrl)
+    send("发送成功")
   }
   img.src = imgUrl
 }
 
+// --- 连接websocket ---
+const {connect, send} = useWebSocket()
+onMounted(() => {
+  connect(() => {
+  }, () => {
+  }, "ws://127.0.0.1:1213")
+})
 </script>
 
 <template>
