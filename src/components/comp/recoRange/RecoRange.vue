@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {ref} from "vue";
-import {RangeInfoListItem, useCanvasTools} from "@/scripts/canvasTools.ts";
+import {RangeInfoListItem, useCanvasTools} from "@/scripts/useCanvasTools.ts";
 
 /**
  * 识别区域

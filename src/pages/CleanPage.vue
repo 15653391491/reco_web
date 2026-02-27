@@ -7,15 +7,15 @@
 import {Files} from "@element-plus/icons-vue";
 import RecoRange from "@/components/comp/recoRange/RecoRange.vue";
 import {onMounted, ref} from "vue";
-import {UploadFile} from "element-plus";
+import {ElMessage, UploadFile} from "element-plus";
 import JSZip from "jszip";
-import {RangeInfoListItem} from "@/scripts/canvasTools.ts";
+import {RangeInfoListItem, useCanvasTools} from "@/scripts/useCanvasTools.ts";
 import {useWebSocket} from "@/scripts/useWebsocket.ts";
 
 // --- 加载模型 ---
 
 // 当前模型
-const curr_model = ref<string>("")
+const curr_model = ref<string>()
 
 /**
  * 加载模型
@@ -50,21 +50,49 @@ function loadJson(jsonStr: string) {
 }
 
 // --- 识别 ---
+
+// 识别区域组件
 const recoRange = ref()
+
+
+// 当前页面
+const curr_Image = ref<HTMLImageElement>()
 
 /**
  * 上传图片
  * @param file
  */
 function handleUploadImage(file: UploadFile) {
-  const imgUrl = URL.createObjectURL(file.raw)
-  const img = new Image()
-  img.onload = () => {
-    recoRange.value.loadImage(img)
-    URL.revokeObjectURL(imgUrl)
-    send("发送成功")
+  if (curr_model.value) {
+    const imgUrl = URL.createObjectURL(file.raw)
+    const img = new Image()
+    img.onload = () => {
+      recoRange.value.loadImage(img)
+      URL.revokeObjectURL(imgUrl)
+      curr_Image.value = img
+    }
+    img.src = imgUrl
+  } else {
+    ElMessage.warning("请先加载模型")
   }
-  img.src = imgUrl
+}
+
+const {imgToBase64} = useCanvasTools()
+
+/**
+ * 识别
+ */
+function recognize() {
+  if (curr_Image.value) {
+    const imgBase64 = imgToBase64(curr_Image.value)
+    const data = {
+      imgBase64,
+      labels: labels.value
+    }
+    send(JSON.stringify(data))
+  } else {
+    ElMessage.warning("请上传图片")
+  }
 }
 
 // --- 连接websocket ---
@@ -74,6 +102,7 @@ onMounted(() => {
   }, () => {
   }, "ws://127.0.0.1:1213")
 })
+
 </script>
 
 <template>
@@ -89,7 +118,7 @@ onMounted(() => {
         :on-change="handleLoadModel"
       >
         <template #trigger>
-          <el-button size="small">
+          <el-button size="small" type="primary">
             <template #icon>
               <el-icon>
                 <files/>
@@ -115,18 +144,24 @@ onMounted(() => {
     <div class="bottom flex flex-row ">
       <!--   扫描区 start   -->
       <div class="sm flex flex-col mr-5">
-        <span class="label mb-5">扫描区</span>
-        <el-upload
-          :auto-upload="false"
-          action="#"
-          accept="image/*"
-          :show-file-list="false"
-          :on-change="handleUploadImage"
-        >
-          <template #trigger>
-            <reco-range ref="recoRange"/>
-          </template>
-        </el-upload>
+        <!--    扫描区操作 start    -->
+        <div class="mb-5 flex flex-row">
+          <span class="label mr-10">扫描区</span>
+          <el-upload
+            :auto-upload="false"
+            action="#"
+            accept="image/*"
+            :show-file-list="false"
+            :on-change="handleUploadImage"
+          >
+            <template #trigger>
+              <el-button class="mr-5" type="primary" size="small">上传图片</el-button>
+            </template>
+          </el-upload>
+          <el-button @click="recognize" size="small" type="primary">识别</el-button>
+        </div>
+        <!--    扫描区操作 end    -->
+        <reco-range ref="recoRange"/>
       </div>
       <!--   扫描区 end   -->
       <div class="flex flex-col">
