@@ -39,7 +39,10 @@ interface Labels {
   fieldName: string
 }
 
-const labels = ref<Labels[]>([])
+// 标签
+const labels = ref([])
+// 识别结果
+const recognizeResult = ref<Labels[]>([])
 
 /**
  * 加载json
@@ -48,7 +51,8 @@ const labels = ref<Labels[]>([])
 function loadJson(jsonStr: string) {
   const jsonData = JSON.parse(jsonStr)
   curr_model.value = jsonData.name
-  const rangeInfoList: RangeInfoListItem[] = jsonData.data.data.map(label => {
+  labels.value = jsonData.data.data
+  const rangeInfoList: RangeInfoListItem[] = labels.value.map(label => {
     return label.rangeInfo
   })
   recoRange.value.loadRangeList(rangeInfoList)
@@ -113,7 +117,7 @@ onMounted(() => {
  */
 function reConnect() {
   connect((event: MessageEvent<string>) => {
-    ElMessage.success(event.data)
+    recognizeResult.value = JSON.parse(event.data)
   }, () => {
     ElMessage.warning("已断开")
   }, "ws://127.0.0.1:1213")
@@ -185,8 +189,8 @@ function reConnect() {
         <div class="flex flex-col">
           <!--     扫描结果 start     -->
           <el-descriptions title="扫描结果" :column="3" border>
-            <el-descriptions-item v-for="(label, index) in labels" :key="index" :label="label.fieldName">
-              1
+            <el-descriptions-item v-for="(label, index) in recognizeResult" :key="index" :label="label.fieldName">
+              {{ label.value }}
             </el-descriptions-item>
           </el-descriptions>
           <!--     扫描结果 end     -->
