@@ -2,12 +2,13 @@ import {onUnmounted, ref} from "vue";
 
 /**
  * 使用webSocket
- * @version 1.0.1
+ * @version 1.0.2
  * @return
  * - connect 连接方法
  * - send 发送消息
  * - messageList 消息列表
  * - disConnect 断开连接
+ * - isConnected 连接状态
  */
 export function useWebSocket() {
     const client = ref(); // 连接客户端
@@ -115,6 +116,7 @@ export function useWebSocket() {
         connect,
         send,
         messageList,
-        disConnect
+        disConnect,
+        isConnected
     }
 }

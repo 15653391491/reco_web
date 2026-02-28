@@ -10,7 +10,7 @@ import {RangeInfoListItem, useCanvasTools} from "@/scripts/useCanvasTools.ts";
 // 画板
 const canvas = ref()
 
-const {drawRange, drawImg, currImg} = useCanvasTools()
+const {drawRange, drawImg, currImg,scale} = useCanvasTools()
 
 /**
  * 加载图片
@@ -48,7 +48,8 @@ function loadRangeList(rangeInfos: RangeInfoListItem[]) {
 
 defineExpose({
   loadImage,
-  loadRangeList
+  loadRangeList,
+  scale
 })
 </script>
 

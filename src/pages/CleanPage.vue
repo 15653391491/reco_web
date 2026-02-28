@@ -33,7 +33,13 @@ async function handleLoadModel(file: UploadFile) {
   }
 }
 
-const labels = ref([])
+interface Labels {
+  field: string,
+  value: string,
+  fieldName: string
+}
+
+const labels = ref<Labels[]>([])
 
 /**
  * 加载json
@@ -41,9 +47,8 @@ const labels = ref([])
  */
 function loadJson(jsonStr: string) {
   const jsonData = JSON.parse(jsonStr)
-  labels.value = jsonData.data.data
   curr_model.value = jsonData.name
-  const rangeInfoList: RangeInfoListItem[] = labels.value.map(label => {
+  const rangeInfoList: RangeInfoListItem[] = jsonData.data.data.map(label => {
     return label.rangeInfo
   })
   recoRange.value.loadRangeList(rangeInfoList)
@@ -84,10 +89,12 @@ const {imgToBase64} = useCanvasTools()
  */
 function recognize() {
   if (curr_Image.value) {
+    const scale = recoRange.value.scale
     const imgBase64 = imgToBase64(curr_Image.value)
     const data = {
       imgBase64,
-      labels: labels.value
+      labels: labels.value,
+      scale
     }
     send(JSON.stringify(data))
   } else {
@@ -96,13 +103,21 @@ function recognize() {
 }
 
 // --- 连接websocket ---
-const {connect, send} = useWebSocket()
+const {connect, send, isConnected} = useWebSocket()
 onMounted(() => {
-  connect(() => {
-  }, () => {
-  }, "ws://127.0.0.1:1213")
+  reConnect()
 })
 
+/**
+ * 重新连接
+ */
+function reConnect() {
+  connect((event: MessageEvent<string>) => {
+    ElMessage.success(event.data)
+  }, () => {
+    ElMessage.warning("已断开")
+  }, "ws://127.0.0.1:1213")
+}
 </script>
 
 <template>
@@ -110,6 +125,8 @@ onMounted(() => {
     <!--  选择模板 start  -->
     <div class="choose-model flex flex-row justify-end mb-10">
       <span class="mr-5">{{ curr_model }}</span>
+      <el-tag v-if="isConnected" class="mr-5" type="success">连接中</el-tag>
+      <el-button size="small" @click="reConnect" v-else class="mr-5 cursor-pointer" type="warning">重新连接</el-button>
       <el-upload
         :auto-upload="false"
         action="#"
