@@ -10,7 +10,6 @@ import dayjs from "dayjs"
 import {usePackageDownload, type BlobToZipItem} from "@/scripts/usePackageDownload.ts";
 import JSZip from "jszip";
 import {RangeInfoListItem} from "@/scripts/canvasTools.ts";
-import ModelFieldForm from "@/components/forms/ModelFieldForm.vue";
 import ModelInfoForm from "@/components/forms/ModelInfoForm.vue";
 // 页面loading
 const loading = ref<boolean>(false)
@@ -68,25 +67,6 @@ async function saveModel() {
       },
     }, currImg)
   }
-  // modelInfoForm.value.validate((valid) => {
-  //   if (valid) {
-  //     const data = modelFieldTable.value.getTableData()
-  //     // 当前图片
-  //     const currImg: HTMLImageElement = chooseRange.value.getCurrImg()
-  //
-  //     // 打包模型
-  //     await packageModel({
-  //       name: modelForm.name,
-  //       code: modelForm.code,
-  //       version: "1.0.0",
-  //       createTime: dayjs().format("YYYY-MM-DD HH:mm:ss"),
-  //       data: {
-  //         img: "cover.png",
-  //         data
-  //       },
-  //     }, currImg)
-  //   }
-  // })
 }
 
 /**
@@ -194,8 +174,8 @@ async function loadModel(file: UploadFile) {
  */
 function loadFormData(jsonText: string) {
   const jsonData = JSON.parse(jsonText)
-  modelForm.name = jsonData.name
-  modelForm.code = jsonData.code
+  modelInfoForm.value.modelForm.name = jsonData.name
+  modelInfoForm.value.modelForm.code = jsonData.code
   const tableData = jsonData.data.data
   modelFieldTable.value.loadTableData(tableData)
   const rangeInfoList: RangeInfoListItem[] = tableData.map(item => {
@@ -294,18 +274,6 @@ function loadCoverData(imgData: ArrayBuffer) {
         <div v-loading="loading" class="left flex flex-col">
           <span class="mb-5">模板样式</span>
           <model-info-form ref="modelInfoForm" />
-<!--          <model-field-form ref="modelFieldForm" />-->
-<!--          &lt;!&ndash;     表单 start     &ndash;&gt;-->
-<!--          <el-form ref="modelInfoForm" :model="modelForm" inline>-->
-<!--            <el-form-item label="模板编码" prop="code">-->
-<!--              <el-input v-model="modelForm.code"/>-->
-<!--            </el-form-item>-->
-<!--            <el-form-item :rules="[{required:true,message:'请输入模板名称',trigger:'blur'}]" label="模板名称"-->
-<!--                          prop="name">-->
-<!--              <el-input v-model="modelForm.name"/>-->
-<!--            </el-form-item>-->
-<!--          </el-form>-->
-<!--          &lt;!&ndash;     表单 end     &ndash;&gt;-->
           <choose-range ref="chooseRange" @range-up="addField"/>
         </div>
       </el-splitter-panel>

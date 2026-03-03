@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {computed, reactive} from "vue";
+import {computed, reactive, ref} from "vue";
 import type {ModelField} from "@/scripts/modelTypes";
 import {
   dictionaryToList,
@@ -47,14 +47,31 @@ const directionList = computed(() => {
 const fieldTypeList = computed(() => {
   return dictionaryToList(FieldType, FieldTypeMap)
 })
+
+const rules = ref({
+  field: [
+    {
+      required: true,
+      message:"请输入字段",
+      trigger:"blur"
+    }
+  ],
+  fieldName: [
+    {
+      required: true,
+      message:"请输入字段名",
+      trigger:"blur"
+    }
+  ]
+})
 </script>
 
 <template>
-  <el-form label-width="100px" label-position="left">
-    <el-form-item label="字段">
+  <el-form :rules="rules" :model="formData" label-width="100px" label-position="left">
+    <el-form-item label="字段" prop="field">
       <el-input v-model="formData.field"/>
     </el-form-item>
-    <el-form-item label="字段名">
+    <el-form-item label="字段名" prop="fieldName">
       <el-input v-model="formData.fieldName"/>
     </el-form-item>
     <el-form-item label="主子表">
