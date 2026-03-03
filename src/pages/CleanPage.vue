@@ -59,6 +59,8 @@ function loadJson(jsonStr: string) {
 }
 
 // --- 识别 ---
+// 识别loading
+const recoLoading = ref(false)
 
 // 识别区域组件
 const recoRange = ref()
@@ -100,6 +102,7 @@ function recognize() {
       labels: labels.value,
       scale
     }
+    recoLoading.value = true
     send(JSON.stringify(data))
   } else {
     ElMessage.warning("请上传图片")
@@ -117,6 +120,7 @@ onMounted(() => {
  */
 function reConnect() {
   connect((event: MessageEvent<string>) => {
+    recoLoading.value = false
     recognizeResult.value = JSON.parse(event.data)
   }, () => {
     ElMessage.warning("已断开")
@@ -162,7 +166,7 @@ function reConnect() {
       <el-table-column label="操作"></el-table-column>
     </el-table>
     <!--  底部区域 start  -->
-    <div class="bottom flex flex-row ">
+    <div class="bottom flex flex-row " v-loading="recoLoading">
       <!--   扫描区 start   -->
       <div class="sm flex flex-col mr-5">
         <!--    扫描区操作 start    -->

@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script lang="ts" setup>
 import {Refresh, CirclePlus, DocumentChecked, Files} from "@element-plus/icons-vue";
 import ChooseRange from "@/components/comp/chooseRange/ChooseRange.vue";
 import {UploadFile} from "element-plus";
@@ -10,12 +10,20 @@ import dayjs from "dayjs"
 import {usePackageDownload, type BlobToZipItem} from "@/scripts/usePackageDownload.ts";
 import JSZip from "jszip";
 import {RangeInfoListItem} from "@/scripts/canvasTools.ts";
-
+import ModelFieldForm from "@/components/forms/ModelFieldForm.vue";
+import ModelInfoForm from "@/components/forms/ModelInfoForm.vue";
+// 页面loading
+const loading = ref<boolean>(false)
 // --- 新增模板 ---
+
 // 模板加载完成标识
 const modelLoadedFlag = ref(false);
+
 // 框选组件
 const chooseRange = ref()
+
+// 导出工具
+const {createJsonBlob, createImageBlobFromImgElement, packBlobsToZip} = usePackageDownload()
 
 /**
  * 新增模板
@@ -35,6 +43,83 @@ function addModel(file: UploadFile) {
     console.error(err)
   }
   img.src = imgUrl
+}
+const modelInfoForm = ref<ModelInfoForm>()
+
+/**
+ * 保存模板
+ */
+async function saveModel() {
+  const validate = await modelInfoForm.value.validate()
+  if (validate) {
+    const data = modelFieldTable.value.getTableData()
+    // 当前图片
+    const currImg: HTMLImageElement = chooseRange.value.getCurrImg()
+    const modelForm = modelInfoForm.value.modelForm
+    // 打包模型
+    await packageModel({
+      name: modelForm.name,
+      code: modelForm.code,
+      version: "1.0.0",
+      createTime: dayjs().format("YYYY-MM-DD HH:mm:ss"),
+      data: {
+        img: "cover.png",
+        data
+      },
+    }, currImg)
+  }
+  // modelInfoForm.value.validate((valid) => {
+  //   if (valid) {
+  //     const data = modelFieldTable.value.getTableData()
+  //     // 当前图片
+  //     const currImg: HTMLImageElement = chooseRange.value.getCurrImg()
+  //
+  //     // 打包模型
+  //     await packageModel({
+  //       name: modelForm.name,
+  //       code: modelForm.code,
+  //       version: "1.0.0",
+  //       createTime: dayjs().format("YYYY-MM-DD HH:mm:ss"),
+  //       data: {
+  //         img: "cover.png",
+  //         data
+  //       },
+  //     }, currImg)
+  //   }
+  // })
+}
+
+/**
+ * 打包模型
+ * @param json
+ * @param img
+ */
+async function packageModel(json: string, img: HTMLImageElement) {
+  loading.value = true
+  // json打包
+  const jsonBlob: Blob = createJsonBlob(json)
+  // 图片打包
+  const imgBlob: Blob = await createImageBlobFromImgElement(img, "png", 1.0)
+  let blobList: BlobToZipItem[] = [
+    {
+      path: "/model.json",
+      blob: jsonBlob,
+      remark: "model.json"
+    },
+    {
+      path: "/cover.png",
+      blob: imgBlob,
+      remark: "cover.png"
+    }
+  ];
+  packBlobsToZip(blobList, {
+    zipFileName: `${modelInfoForm.value.modelForm.name}-${new Date().getTime()}.zip`,
+    enableLog: false,
+    compressionLevel: 6
+  })
+      .finally(() => {
+        loading.value = false
+      })
 }
 
 // --- 添加字段 ---
@@ -80,59 +165,6 @@ function submitForm() {
 }
 
 // --- 导出数据 ---
-// 导出工具
-const {createJsonBlob, createImageBlobFromImgElement, packBlobsToZip} = usePackageDownload()
-
-// 模型信息表单
-const modelForm = reactive({
-  name: "",
-  code: ""
-})
-const loading = ref<boolean>(false)
-
-/**
- * 保存模板
- */
-async function saveModel() {
-  const data = modelFieldTable.value.getTableData()
-  // 当前图片
-  const currImg: HTMLImageElement = chooseRange.value.getCurrImg()
-  // 模型json
-  const modelJson = {
-    name: modelForm.name,
-    code: modelForm.code,
-    version: "1.0.0",
-    createTime: dayjs().format("YYYY-MM-DD HH:mm:ss"),
-    data: {
-      img: "cover.png",
-      data
-    },
-  }
-
-  // --- 准备打包文件 ---
-  loading.value = true
-  // json
-  const jsonBlob: Blob = createJsonBlob(modelJson)
-  // 图片
-  const imgBlob: Blob = await createImageBlobFromImgElement(currImg, "png", 1.0)
-  let blobList: BlobToZipItem[] = [
-    {
-      path: "/model.json",
-      blob: jsonBlob,
-      remark: "model.json"
-    },
-    {
-      path: "/cover.png",
-      blob: imgBlob,
-      remark: "cover.png"
-    }
-  ];
-  packBlobsToZip(blobList)
-    .finally(() => {
-      loading.value = false
-    })
-}
-
 //  --- 加载模板 ---
 
 /**
@@ -196,11 +228,11 @@ function loadCoverData(imgData: ArrayBuffer) {
     <el-form inline>
       <el-form-item>
         <el-upload
-          :auto-upload="false"
-          action="#"
-          accept=".zip"
-          :show-file-list="false"
-          :on-change="loadModel"
+            :auto-upload="false"
+            :on-change="loadModel"
+            :show-file-list="false"
+            accept=".zip"
+            action="#"
         >
           <template #trigger>
             <el-button size="small">
@@ -226,11 +258,11 @@ function loadCoverData(imgData: ArrayBuffer) {
       </el-form-item>
       <el-form-item>
         <el-upload
-          :auto-upload="false"
-          action="#"
-          accept="image/*"
-          :show-file-list="false"
-          :on-change="addModel"
+            :auto-upload="false"
+            :on-change="addModel"
+            :show-file-list="false"
+            accept="image/*"
+            action="#"
         >
           <template #trigger>
             <el-button size="small">
@@ -245,7 +277,7 @@ function loadCoverData(imgData: ArrayBuffer) {
         </el-upload>
       </el-form-item>
       <el-form-item>
-        <el-button @click="saveModel" size="small">
+        <el-button size="small" @click="saveModel">
           <template #icon>
             <el-icon>
               <document-checked/>
@@ -258,29 +290,32 @@ function loadCoverData(imgData: ArrayBuffer) {
     <!--  操作区域 end  -->
     <el-splitter>
       <!--   左侧模板 start   -->
-      <el-splitter-panel size="50%" :min="500">
-        <div class="left flex flex-col" v-loading="loading">
+      <el-splitter-panel :min="500" size="50%">
+        <div v-loading="loading" class="left flex flex-col">
           <span class="mb-5">模板样式</span>
-          <!--     表单 start     -->
-          <el-form inline>
-            <el-form-item label="模板编码">
-              <el-input v-model="modelForm.code"/>
-            </el-form-item>
-            <el-form-item label="模板名称">
-              <el-input v-model="modelForm.name"/>
-            </el-form-item>
-          </el-form>
-          <!--     表单 end     -->
-          <choose-range @range-up="addField" ref="chooseRange"/>
+          <model-info-form ref="modelInfoForm" />
+<!--          <model-field-form ref="modelFieldForm" />-->
+<!--          &lt;!&ndash;     表单 start     &ndash;&gt;-->
+<!--          <el-form ref="modelInfoForm" :model="modelForm" inline>-->
+<!--            <el-form-item label="模板编码" prop="code">-->
+<!--              <el-input v-model="modelForm.code"/>-->
+<!--            </el-form-item>-->
+<!--            <el-form-item :rules="[{required:true,message:'请输入模板名称',trigger:'blur'}]" label="模板名称"-->
+<!--                          prop="name">-->
+<!--              <el-input v-model="modelForm.name"/>-->
+<!--            </el-form-item>-->
+<!--          </el-form>-->
+<!--          &lt;!&ndash;     表单 end     &ndash;&gt;-->
+          <choose-range ref="chooseRange" @range-up="addField"/>
         </div>
       </el-splitter-panel>
       <!--   左侧模板 end   -->
       <!--   右侧字段 start   -->
       <el-splitter-panel :min="500">
-        <div class="right flex flex-col" v-loading="loading">
+        <div v-loading="loading" class="right flex flex-col">
           <div class="flex flex-row align-center justify-between">
             <span>字段列表</span>
-            <el-button @click="addFieldTip" type="primary">添加字段</el-button>
+            <el-button type="primary" @click="addFieldTip">添加字段</el-button>
           </div>
           <model-field-table ref="modelFieldTable"/>
           <div class="flex flex-row align-center justify-between">
@@ -299,15 +334,15 @@ function loadCoverData(imgData: ArrayBuffer) {
     </el-splitter>
     <!--  引导 start  -->
     <el-tour v-model="tipVisiable">
-      <el-tour-step title="添加字段" description="从此处框选字段区域" :target="chooseRange.$el">
+      <el-tour-step :target="chooseRange.$el" description="从此处框选字段区域" title="添加字段">
       </el-tour-step>
     </el-tour>
     <!--  引导 end  -->
     <!--  字段信息表单 start  -->
-    <el-dialog title="字段信息" v-model="filedVisiable">
+    <el-dialog v-model="filedVisiable" title="字段信息">
       <field-form ref="fieldForm"/>
       <template #footer>
-        <el-button @click="submitForm" type="primary">确定</el-button>
+        <el-button type="primary" @click="submitForm">确定</el-button>
       </template>
     </el-dialog>
     <!--  字段信息表单 end  -->
