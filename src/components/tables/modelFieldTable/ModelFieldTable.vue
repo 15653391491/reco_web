@@ -3,6 +3,7 @@ import {computed, ref} from "vue"
 import type {ModelField} from "@/scripts/modelTypes";
 import {DirectionMap, MinSubMap, FieldTypeMap} from "@/scripts/dictionary";
 import ModelFieldForm from "@/components/forms/ModelFieldForm.vue";
+import {ElMessageBox} from "element-plus";
 
 const tableData = ref<Array<ModelField>>([])
 
@@ -109,11 +110,17 @@ function handleEditOpened() {
   }
 }
 
-function handleDelete(row: ModelField) {
-
+/**
+ * 删除行
+ * @param index
+ */
+function handleDelete(index: number) {
+  ElMessageBox.confirm("确认要删除吗?")
+      .then(() => {
+        tableData.value.splice(index, 1)
+      })
 }
 </script>
-
 <template>
   <div>
     <!--  表格 start  -->
@@ -141,7 +148,7 @@ function handleDelete(row: ModelField) {
       <el-table-column align="center" label="操作" width="120">
         <template #default="scope">
           <el-button type="text" @click="handleEdit(scope.row,scope.$index)">修改</el-button>
-          <el-button type="text" @click="handleDelete(scope.row)">删除</el-button>
+          <el-button type="text" @click="handleDelete(scope.$index)">删除</el-button>
         </template>
       </el-table-column>
     </el-table>
