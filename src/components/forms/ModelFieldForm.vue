@@ -10,6 +10,7 @@ import {
   FieldType,
   FieldTypeMap
 } from "@/scripts/dictionary";
+
 // 表单数据
 const formData = reactive<ModelField>({
   field: "",
@@ -30,7 +31,8 @@ function getFormData(): ModelField {
 }
 
 defineExpose({
-  getFormData
+  getFormData,
+  formData
 })
 
 // 主子表
@@ -64,6 +66,7 @@ const rules = ref({
     }
   ]
 })
+
 </script>
 
 <template>

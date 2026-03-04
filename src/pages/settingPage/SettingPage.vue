@@ -2,7 +2,7 @@
 import {Refresh, CirclePlus, DocumentChecked, Files} from "@element-plus/icons-vue";
 import ChooseRange from "@/components/comp/chooseRange/ChooseRange.vue";
 import {UploadFile} from "element-plus";
-import {reactive, ref} from "vue";
+import { ref} from "vue";
 import FieldForm from "@/components/forms/ModelFieldForm.vue";
 import {ModelField} from "@/scripts/modelTypes";
 import ModelFieldTable from "@/components/tables/modelFieldTable/ModelFieldTable.vue";
@@ -144,7 +144,6 @@ function submitForm() {
   filedVisiable.value = false
 }
 
-// --- 导出数据 ---
 //  --- 加载模板 ---
 
 /**
@@ -281,11 +280,13 @@ function loadCoverData(imgData: ArrayBuffer) {
       <!--   右侧字段 start   -->
       <el-splitter-panel :min="500">
         <div v-loading="loading" class="right flex flex-col">
+          <!--     字段列表 start     -->
           <div class="flex flex-row align-center justify-between">
             <span>字段列表</span>
             <el-button type="primary" @click="addFieldTip">添加字段</el-button>
           </div>
           <model-field-table ref="modelFieldTable"/>
+          <!--     字段列表 end     -->
           <div class="flex flex-row align-center justify-between">
             <span>区域列表</span>
             <el-button type="primary">添加区域</el-button>
