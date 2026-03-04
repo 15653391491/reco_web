@@ -2,7 +2,7 @@
 import {computed, ref} from "vue"
 import type {ModelField} from "@/scripts/modelTypes";
 import {DirectionMap, MinSubMap, FieldTypeMap} from "@/scripts/dictionary";
-import FieldForm from "@/components/forms/ModelFieldForm.vue";
+import ModelFieldForm from "@/components/forms/ModelFieldForm.vue";
 
 const tableData = ref<Array<ModelField>>([])
 
@@ -59,7 +59,7 @@ const dialogTitle = computed<string>(()=>{
   }
 })
 // 字段表单
-const form = ref<FieldForm>()
+const modelFieldForm = ref<ModelFieldForm>()
 
 /**
  * 表单提交
@@ -68,18 +68,28 @@ function handleSubmit() {
 
 }
 
+// 当前表单
+const currFormData = ref<ModelField>()
+// 当前行号
+const currRowIndex = ref<number>(0)
 /**
  * 编辑
- * @param row
+ * @param row 航数据
+ * @param index 索引
  */
-function handleEdit(row: ModelField) {
+function handleEdit(row: ModelField,index: number) {
   currFormType.value = FormType.edit
-  form.value.formData = {
-    ...row
-  }
   visiable.value = true
+  currFormData.value = row
+  currRowIndex.value = index
 }
 
+/**
+ * 编辑时弹窗打开后
+ */
+function handleEditOpened(){
+  modelFieldForm.value.setFormData(currFormData.value)
+}
 function handleDelete(row: ModelField) {
 
 }
@@ -103,6 +113,7 @@ function handleDelete(row: ModelField) {
         </template>
       </el-table-column>
       <el-table-column align="center" label="偏移量" prop="offset"></el-table-column>
+      <el-table-column align="center" label="最大偏移量" prop="maxOffset" width="120"></el-table-column>
       <el-table-column align="center" label="类型" prop="fieldType">
         <template #default="scope">
           {{ FieldTypeMap[scope.row.fieldType] }}
@@ -110,15 +121,15 @@ function handleDelete(row: ModelField) {
       </el-table-column>
       <el-table-column align="center" label="操作" width="120">
         <template #default="scope">
-          <el-button type="text" @click="handleEdit(scope.row)">修改</el-button>
-          <el-button type="text" @click="handelDelete(scope.row)">删除</el-button>
+          <el-button type="text" @click="handleEdit(scope.row,scope.$index)">修改</el-button>
+          <el-button type="text" @click="handleDelete(scope.row)">删除</el-button>
         </template>
       </el-table-column>
     </el-table>
     <!--  表格 end∂  -->
     <!--  字段信息表单 start  -->
-    <el-dialog v-model="visiable" :title="dialogTitle">
-      <field-form ref="form"/>
+    <el-dialog v-model="visiable" :title="dialogTitle" @open="handleEditOpened">
+      <model-field-form ref="modelFieldForm"/>
       <template #footer>
         <el-button type="primary" @click="handleSubmit">确定</el-button>
       </template>

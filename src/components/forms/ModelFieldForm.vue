@@ -11,6 +11,14 @@ import {
   FieldTypeMap
 } from "@/scripts/dictionary";
 
+/**
+ * 获取表单数据
+ */
+function getFormData(): ModelField {
+  return formData;
+}
+
+
 // 表单数据
 const formData = reactive<ModelField>({
   field: "",
@@ -24,17 +32,20 @@ const formData = reactive<ModelField>({
 })
 
 /**
- * 获取表单数据
+ * 设置表单
+ * @param data
+ * @description 初始化表单
  */
-function getFormData(): ModelField {
-  return formData;
+function setFormData(data: ModelField) {
+  console.log("setFormData", data);
+  formData.field = data.field
+  formData.fieldName = data.fieldName
+  formData.minSub = data.minSub
+  formData.subName = data.subName
+  formData.direction = data.direction
+  formData.offset = data.offset
+  formData.maxOffset = data.maxOffset
 }
-
-defineExpose({
-  getFormData,
-  formData
-})
-
 // 主子表
 const minSubList = computed(() => {
   return dictionaryToList(MinSub, MinSubMap)
@@ -67,6 +78,10 @@ const rules = ref({
   ]
 })
 
+defineExpose({
+  getFormData,
+  setFormData,
+})
 </script>
 
 <template>
