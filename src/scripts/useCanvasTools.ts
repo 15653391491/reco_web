@@ -17,6 +17,7 @@ import {ref} from "vue";
  * - drawImg 绘制图片 Fun
  * - currImg 当前绘制的图片 Ref
  * - scale 缩放比 Ref
+ * - imgToBase64 图片转base64
  */
 export function useCanvasTools() {
 
@@ -78,15 +79,26 @@ export function useCanvasTools() {
         currImg.value = img
     }
 
-    function imgToBase64() {
-
+    /**
+     * 图片转base64
+     * @param image 传入一个HTMLImageElement元素
+     * @
+     */
+    function imgToBase64(image: HTMLImageElement): string {
+        const canvas = document.createElement('canvas')
+        const ctx = canvas.getContext('2d')
+        canvas.width = image.width
+        canvas.height = image.height
+        ctx.drawImage(image, 0, 0, image.width, image.height)
+        return canvas.toDataURL('image/png')
     }
 
     return {
         drawRange,
         drawImg,
         currImg,
-        scale
+        scale,
+        imgToBase64
     }
 }
 

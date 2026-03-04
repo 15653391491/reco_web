@@ -1,39 +1,160 @@
 <script setup lang="ts">
+/**
+ * 模版识别界面
+ * @description 根据模板识别
+ */
 
+import {Files} from "@element-plus/icons-vue";
+import RecoRange from "@/components/comp/recoRange/RecoRange.vue";
+import {onMounted, ref} from "vue";
+import {ElMessage, UploadFile} from "element-plus";
+import JSZip from "jszip";
+import {RangeInfoListItem, useCanvasTools} from "@/scripts/useCanvasTools.ts";
+import {useWebSocket} from "@/scripts/useWebsocket.ts";
+
+// --- 加载模型 ---
+
+// 当前模型
+const curr_model = ref<string>()
+
+/**
+ * 加载模型
+ * @param file
+ */
+async function handleLoadModel(file: UploadFile) {
+  const zip = new JSZip()
+  const zipContent = await zip.loadAsync(file.raw)
+  for (let fileName of Object.keys(zipContent.files)) {
+    const fileObj = zipContent.files[fileName]
+    if (fileName.endsWith(".json")) {
+      const jsonText = await fileObj.async("text")
+      loadJson(jsonText)
+    }
+  }
+}
+
+interface Labels {
+  field: string,
+  value: string,
+  fieldName: string
+}
+
+// 标签
+const labels = ref([])
+// 识别结果
+const recognizeResult = ref<Labels[]>([])
+
+/**
+ * 加载json
+ * @param jsonStr
+ */
+function loadJson(jsonStr: string) {
+  const jsonData = JSON.parse(jsonStr)
+  curr_model.value = jsonData.name
+  labels.value = jsonData.data.data
+  const rangeInfoList: RangeInfoListItem[] = labels.value.map(label => {
+    return label.rangeInfo
+  })
+  recoRange.value.loadRangeList(rangeInfoList)
+}
+
+// --- 识别 ---
+// 识别loading
+const recoLoading = ref(false)
+
+// 识别区域组件
+const recoRange = ref()
+
+
+// 当前页面
+const curr_Image = ref<HTMLImageElement>()
+
+/**
+ * 上传图片
+ * @param file
+ */
+function handleUploadImage(file: UploadFile) {
+  if (curr_model.value) {
+    const imgUrl = URL.createObjectURL(file.raw)
+    const img = new Image()
+    img.onload = () => {
+      recoRange.value.loadImage(img)
+      URL.revokeObjectURL(imgUrl)
+      curr_Image.value = img
+    }
+    img.src = imgUrl
+  } else {
+    ElMessage.warning("请先加载模型")
+  }
+}
+
+const {imgToBase64} = useCanvasTools()
+
+/**
+ * 识别
+ */
+function recognize() {
+  if (curr_Image.value) {
+    const scale = recoRange.value.scale
+    const imgBase64 = imgToBase64(curr_Image.value)
+    const data = {
+      imgBase64,
+      labels: labels.value,
+      scale
+    }
+    recoLoading.value = true
+    send(JSON.stringify(data))
+  } else {
+    ElMessage.warning("请上传图片")
+  }
+}
+
+// --- 连接websocket ---
+const {connect, send, isConnected} = useWebSocket()
+onMounted(() => {
+  reConnect()
+})
+
+/**
+ * 重新连接
+ */
+function reConnect() {
+  connect((event: MessageEvent<string>) => {
+    recoLoading.value = false
+    recognizeResult.value = JSON.parse(event.data)
+  }, () => {
+    ElMessage.warning("已断开")
+  }, "ws://127.0.0.1:1213")
+}
 </script>
 
 <template>
   <div class="page flex flex-col">
     <!--  选择模板 start  -->
     <div class="choose-model flex flex-row justify-end mb-10">
-      <el-dropdown>
-        <template #default>
-          <div class="default flex flex-row align-center">
-            <img src="@/assets/clean/img.png" class="icon mr-10" alt="icon"/>
-            <span class="mr-10">选择模板</span>
-            <img src="@/assets/clean/img_1.png" class="icon" alt="icon_1"/>
-          </div>
+      <span class="mr-5">{{ curr_model }}</span>
+      <el-tag v-if="isConnected" class="mr-5" type="success">连接中</el-tag>
+      <el-button size="small" @click="reConnect" v-else class="mr-5 cursor-pointer" type="warning">重新连接</el-button>
+      <el-upload
+        :auto-upload="false"
+        action="#"
+        accept=".zip"
+        :show-file-list="false"
+        :on-change="handleLoadModel"
+      >
+        <template #trigger>
+          <el-button size="small" type="primary">
+            <template #icon>
+              <el-icon>
+                <files/>
+              </el-icon>
+            </template>
+            <span>选择模板</span>
+          </el-button>
         </template>
-        <template #dropdown>
-          <el-dropdown-menu>
-            <el-dropdown-item>模板1</el-dropdown-item>
-            <el-dropdown-item>模板2</el-dropdown-item>
-          </el-dropdown-menu>
-        </template>
-      </el-dropdown>
+      </el-upload>
     </div>
     <!--  选择模板 end  -->
-    <!--  扫描结果表头 start  -->
-    <div class="table-head flex flex-row justify-between mb-5">
-      <span>扫描结果清单</span>
-      <el-button type="primary" size="small">
-        <template #icon>
-          <img src="@/assets/clean/img_2.png" class="add-icon" alt="icon"/>
-        </template>
-        提交
-      </el-button>
-    </div>
-    <!--  扫描结果表头 end  -->
     <el-table class="mb-10">
       <el-table-column label="序列号"></el-table-column>
       <el-table-column label="包装袋类型"></el-table-column>
@@ -45,49 +166,37 @@
       <el-table-column label="操作"></el-table-column>
     </el-table>
     <!--  底部区域 start  -->
-    <div class="bottom flex flex-row ">
+    <div class="bottom flex flex-row " v-loading="recoLoading">
       <!--   扫描区 start   -->
       <div class="sm flex flex-col mr-5">
-        <span class="label mb-5">扫描区</span>
-        <div class="range"></div>
+        <!--    扫描区操作 start    -->
+        <div class="mb-5 flex flex-row">
+          <span class="label mr-10">扫描区</span>
+          <el-upload
+            :auto-upload="false"
+            action="#"
+            accept="image/*"
+            :show-file-list="false"
+            :on-change="handleUploadImage"
+          >
+            <template #trigger>
+              <el-button class="mr-5" type="primary" size="small">上传图片</el-button>
+            </template>
+          </el-upload>
+          <el-button @click="recognize" size="small" type="primary">识别</el-button>
+        </div>
+        <!--    扫描区操作 end    -->
+        <reco-range ref="recoRange"/>
       </div>
       <!--   扫描区 end   -->
       <div class="flex flex-col">
-        <div class="flex flex-row justify-between mb-5">
-          <span>扫描结果</span>
-          <el-button size="small" type="primary">确认</el-button>
-        </div>
         <div class="flex flex-col">
           <!--     扫描结果 start     -->
-          <!--          <div class="result-item flex flex-row align-center">-->
-          <!--            <span class="label">三标签</span>-->
-          <!--            <el-input/>-->
-          <!--            <div class="label">三标签</div>-->
-          <!--            <el-input/>-->
-          <!--          </div>-->
-          <el-form class="result-item" inline>
-            <el-form-item label="三标签">
-              <el-input class="input"/>
-            </el-form-item>
-            <el-form-item label="三标签">
-              <el-input class="input"/>
-            </el-form-item>
-            <el-form-item label="三标签">
-              <el-input class="input"/>
-            </el-form-item>
-            <el-form-item label="三标签">
-              <el-input class="input"/>
-            </el-form-item>
-            <el-form-item label="三标签">
-              <el-input class="input"/>
-            </el-form-item>
-            <el-form-item label="三标签">
-              <el-input class="input"/>
-            </el-form-item>
-            <el-form-item label="三标签">
-              <el-input class="input"/>
-            </el-form-item>
-          </el-form>
+          <el-descriptions title="扫描结果" :column="3" border>
+            <el-descriptions-item v-for="(label, index) in recognizeResult" :key="index" :label="label.fieldName">
+              {{ label.value }}
+            </el-descriptions-item>
+          </el-descriptions>
           <!--     扫描结果 end     -->
         </div>
       </div>

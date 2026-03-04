@@ -4,7 +4,7 @@
  * @description 通过canvas实现
  */
 import {ref} from "vue";
-import {type RangeInfo, useCanvasTools, type RangeInfoListItem} from "@/scripts/canvasTools";
+import {type RangeInfo, useCanvasTools, type RangeInfoListItem} from "@/scripts/useCanvasTools.ts"
 import {useTools} from "@/scripts/useTools.ts";
 // --- 加载图片 ---
 // 画板

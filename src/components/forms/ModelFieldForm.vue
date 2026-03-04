@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {computed, reactive} from "vue";
+import {computed, reactive, ref} from "vue";
 import type {ModelField} from "@/scripts/modelTypes";
 import {
   dictionaryToList,
@@ -10,6 +10,15 @@ import {
   FieldType,
   FieldTypeMap
 } from "@/scripts/dictionary";
+
+/**
+ * 获取表单数据
+ */
+function getFormData(): ModelField {
+  return formData;
+}
+
+
 // 表单数据
 const formData = reactive<ModelField>({
   field: "",
@@ -23,16 +32,32 @@ const formData = reactive<ModelField>({
 })
 
 /**
- * 获取表单数据
+ * 设置表单
+ * @param data
+ * @description 初始化表单
  */
-function getFormData(): ModelField {
-  return formData;
+function setFormData(data: ModelField) {
+  formData.field = data.field
+  formData.fieldName = data.fieldName
+  formData.minSub = data.minSub
+  formData.subName = data.subName
+  formData.direction = data.direction
+  formData.offset = data.offset
+  formData.maxOffset = data.maxOffset
 }
 
-defineExpose({
-  getFormData
-})
-
+/**
+ * 初始化表单
+ */
+function initFormData(){
+  formData.field = ""
+  formData.fieldName = ""
+  formData.minSub = "1"
+  formData.subName = ""
+  formData.direction = "3"
+  formData.offset = 0
+  formData.maxOffset = 0
+}
 // 主子表
 const minSubList = computed(() => {
   return dictionaryToList(MinSub, MinSubMap)
@@ -47,14 +72,37 @@ const directionList = computed(() => {
 const fieldTypeList = computed(() => {
   return dictionaryToList(FieldType, FieldTypeMap)
 })
+
+const rules = ref({
+  field: [
+    {
+      required: true,
+      message:"请输入字段",
+      trigger:"blur"
+    }
+  ],
+  fieldName: [
+    {
+      required: true,
+      message:"请输入字段名",
+      trigger:"blur"
+    }
+  ]
+})
+
+defineExpose({
+  getFormData,
+  setFormData,
+  initFormData,
+})
 </script>
 
 <template>
-  <el-form label-width="100px" label-position="left">
-    <el-form-item label="字段">
+  <el-form :rules="rules" :model="formData" label-width="100px" label-position="left">
+    <el-form-item label="字段" prop="field">
       <el-input v-model="formData.field"/>
     </el-form-item>
-    <el-form-item label="字段名">
+    <el-form-item label="字段名" prop="fieldName">
       <el-input v-model="formData.fieldName"/>
     </el-form-item>
     <el-form-item label="主子表">

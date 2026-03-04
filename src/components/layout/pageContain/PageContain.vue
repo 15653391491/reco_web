@@ -4,6 +4,7 @@ import MenuBtn from "@/components/layout/pageContain/comp/MenuBtn.vue";
 import MarkIcon from "@/assets/img_1.png"
 import SetIcon from "@/assets/img_2.png"
 import ExitIcon from "@/assets/img_3.png"
+import CleanIcon from "@/assets/img.png"
 import {useRouter} from "vue-router";
 import {useUserStore} from "@/store";
 
@@ -36,9 +37,9 @@ function exit() {
           <span>{{ userStore.userInfo.name}}</span>
         </div>
         <div class="flex flex-row align-center">
-          <menu-btn @click="jumpTo('/clean')"/>
-          <menu-btn @click="jumpTo('/mark')" :icon="MarkIcon" label="瓶标"/>
-          <menu-btn @click="jumpTo('/settings')" :icon="SetIcon" label="配置"/>
+          <menu-btn @click="jumpTo('/clean')" :icon="CleanIcon" label="分区识别"/>
+          <menu-btn @click="jumpTo('/settings')" :icon="SetIcon" label="分区模板"/>
+          <menu-btn @click="jumpTo('/mark')" :icon="MarkIcon" label="物品识别"/>
           <menu-btn @click="exit" :icon="ExitIcon" label="退出"/>
         </div>
       </div>
