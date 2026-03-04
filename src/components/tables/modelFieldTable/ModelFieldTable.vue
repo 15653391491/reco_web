@@ -4,8 +4,21 @@ import type {ModelField} from "@/scripts/modelTypes";
 import {DirectionMap, MinSubMap, FieldTypeMap} from "@/scripts/dictionary";
 import ModelFieldForm from "@/components/forms/ModelFieldForm.vue";
 import {ElMessageBox} from "element-plus";
+import type {RangeInfoListItem} from "@/scripts/useCanvasTools.ts";
 
+// 表格数据
 const tableData = ref<Array<ModelField>>([])
+const currRangeInfo = ref()
+
+/**
+ * 添加行
+ */
+function handleAdd(rangeInfo: RangeInfoListItem) {
+  console.log("rangeInfo", rangeInfo)
+  currFormType.value = FormType.add
+  visiable.value = true
+  currRangeInfo.value = rangeInfo
+}
 
 /**
  * 添加行
@@ -34,6 +47,7 @@ defineExpose({
   addRow,
   getTableData,
   loadTableData,
+  handleAdd
 })
 
 
@@ -51,9 +65,9 @@ const visiable = ref<boolean>(false)
 // 对话框标题
 const dialogTitle = computed<string>(() => {
   switch (currFormType.value) {
-    case "add":
+    case FormType.add:
       return "添加字段"
-    case "edit":
+    case FormType.edit:
       return "编辑字段"
     default:
       return ""
@@ -66,11 +80,13 @@ const modelFieldForm = ref<ModelFieldForm>()
  * 表单提交
  */
 function handleSubmit() {
+  const currData = JSON.parse(JSON.stringify(modelFieldForm.value.getFormData()))
   switch (currFormType.value) {
     case FormType.add:
+      tableData.value.push(currData)
       break
     case FormType.edit:
-      tableData.value[currRowIndex.value] = modelFieldForm.value.getFormData()
+      tableData.value[currRowIndex.value] = currData
       break
     default:
       break
@@ -104,6 +120,8 @@ function handleEditOpened() {
       modelFieldForm.value.setFormData(currFormData.value)
       break
     case FormType.add:
+      modelFieldForm.value.initFormData()
+      modelFieldForm.value.setRangeInfo(currRangeInfo.value)
       break
     default:
       break
