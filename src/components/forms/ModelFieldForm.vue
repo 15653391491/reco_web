@@ -46,6 +46,19 @@ function setFormData(data: ModelField) {
   formData.offset = data.offset
   formData.maxOffset = data.maxOffset
 }
+
+/**
+ * 初始化表单
+ */
+function initFormData(){
+  formData.field = ""
+  formData.fieldName = ""
+  formData.minSub = "1"
+  formData.subName = ""
+  formData.direction = "3"
+  formData.offset = 0
+  formData.maxOffset = 0
+}
 // 主子表
 const minSubList = computed(() => {
   return dictionaryToList(MinSub, MinSubMap)
@@ -81,6 +94,7 @@ const rules = ref({
 defineExpose({
   getFormData,
   setFormData,
+  initFormData,
 })
 </script>
 
