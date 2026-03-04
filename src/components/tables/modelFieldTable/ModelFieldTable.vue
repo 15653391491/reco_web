@@ -36,20 +36,20 @@ defineExpose({
 })
 
 
-
 // --- 添加与修改 ---
 // 表单类型
 enum FormType {
   edit,
   add
 }
+
 // 当前表单类型
 const currFormType = ref<FormType>(FormType.add)
 // 对话框开关
 const visiable = ref<boolean>(false)
 // 对话框标题
-const dialogTitle = computed<string>(()=>{
-  switch (currFormType.value){
+const dialogTitle = computed<string>(() => {
+  switch (currFormType.value) {
     case "add":
       return "添加字段"
     case "edit":
@@ -65,19 +65,29 @@ const modelFieldForm = ref<ModelFieldForm>()
  * 表单提交
  */
 function handleSubmit() {
-
+  switch (currFormType.value) {
+    case FormType.add:
+      break
+    case FormType.edit:
+      tableData.value[currRowIndex.value] = modelFieldForm.value.getFormData()
+      break
+    default:
+      break
+  }
+  visiable.value = false
 }
 
 // 当前表单
 const currFormData = ref<ModelField>()
 // 当前行号
 const currRowIndex = ref<number>(0)
+
 /**
  * 编辑
  * @param row 航数据
  * @param index 索引
  */
-function handleEdit(row: ModelField,index: number) {
+function handleEdit(row: ModelField, index: number) {
   currFormType.value = FormType.edit
   visiable.value = true
   currFormData.value = row
@@ -87,9 +97,18 @@ function handleEdit(row: ModelField,index: number) {
 /**
  * 编辑时弹窗打开后
  */
-function handleEditOpened(){
-  modelFieldForm.value.setFormData(currFormData.value)
+function handleEditOpened() {
+  switch (currFormType.value) {
+    case FormType.edit:
+      modelFieldForm.value.setFormData(currFormData.value)
+      break
+    case FormType.add:
+      break
+    default:
+      break
+  }
 }
+
 function handleDelete(row: ModelField) {
 
 }
@@ -98,7 +117,7 @@ function handleDelete(row: ModelField) {
 <template>
   <div>
     <!--  表格 start  -->
-    <el-table :data="tableData">
+    <el-table :data="tableData" :height="450">
       <el-table-column align="center" label="字段" prop="field"></el-table-column>
       <el-table-column align="center" label="字段名" prop="fieldName"></el-table-column>
       <el-table-column align="center" label="主子表" prop="minSub">
@@ -106,7 +125,7 @@ function handleDelete(row: ModelField) {
           {{ MinSubMap[scope.row.minSub] }}
         </template>
       </el-table-column>
-      <el-table-column align="center" label="子表" prop="subName"></el-table-column>
+      <el-table-column align="center" label="子表名" prop="subName"></el-table-column>
       <el-table-column align="center" label="方向" prop="direction">
         <template #default="scope">
           {{ DirectionMap[scope.row.direction] }}
@@ -114,7 +133,7 @@ function handleDelete(row: ModelField) {
       </el-table-column>
       <el-table-column align="center" label="偏移量" prop="offset"></el-table-column>
       <el-table-column align="center" label="最大偏移量" prop="maxOffset" width="120"></el-table-column>
-      <el-table-column align="center" label="类型" prop="fieldType">
+      <el-table-column align="center" label="字段类型" prop="fieldType">
         <template #default="scope">
           {{ FieldTypeMap[scope.row.fieldType] }}
         </template>

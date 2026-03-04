@@ -269,7 +269,7 @@ function loadCoverData(imgData: ArrayBuffer) {
     <!--  操作区域 end  -->
     <el-splitter>
       <!--   左侧模板 start   -->
-      <el-splitter-panel :min="500" size="50%">
+      <el-splitter-panel :min="500" size="35%">
         <div v-loading="loading" class="left flex flex-col">
           <span class="mb-5">模板样式</span>
           <model-info-form ref="modelInfoForm" />
@@ -281,15 +281,15 @@ function loadCoverData(imgData: ArrayBuffer) {
       <el-splitter-panel :min="500">
         <div v-loading="loading" class="right flex flex-col">
           <!--     字段列表 start     -->
-          <div class="flex flex-row align-center justify-between">
+          <div class="flex flex-row align-center justify-between mb-10">
             <span>字段列表</span>
-            <el-button type="primary" @click="addFieldTip">添加字段</el-button>
+            <el-button size="small" type="primary" @click="addFieldTip">添加字段</el-button>
           </div>
-          <model-field-table ref="modelFieldTable"/>
+          <model-field-table class="mb-10" ref="modelFieldTable"/>
           <!--     字段列表 end     -->
-          <div class="flex flex-row align-center justify-between">
+          <div class="flex flex-row align-center justify-between mb-10">
             <span>区域列表</span>
-            <el-button type="primary">添加区域</el-button>
+            <el-button size="small" type="primary">添加区域</el-button>
           </div>
           <el-table>
             <el-table-column label="区域"></el-table-column>
@@ -337,7 +337,7 @@ function loadCoverData(imgData: ArrayBuffer) {
   }
 
   .right {
-    padding: .25rem;
+    padding: .75rem;
   }
 }
 </style>

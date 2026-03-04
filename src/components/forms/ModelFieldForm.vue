@@ -37,7 +37,6 @@ const formData = reactive<ModelField>({
  * @description 初始化表单
  */
 function setFormData(data: ModelField) {
-  console.log("setFormData", data);
   formData.field = data.field
   formData.fieldName = data.fieldName
   formData.minSub = data.minSub
