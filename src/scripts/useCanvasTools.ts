@@ -89,7 +89,7 @@ export function useCanvasTools() {
         const ctx = canvas.getContext('2d')
         canvas.width = image.width
         canvas.height = image.height
-        ctx.drawImage(image, 0, 0, image.width, image.height)
+        ctx?.drawImage(image, 0, 0, image.width, image.height)
         return canvas.toDataURL('image/png')
     }
 

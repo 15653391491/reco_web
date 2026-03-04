@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script lang="ts" setup>
 import {computed, reactive, ref} from "vue";
 import type {ModelField} from "@/scripts/modelTypes";
 import {
@@ -10,6 +10,7 @@ import {
   FieldType,
   FieldTypeMap
 } from "@/scripts/dictionary";
+import {RangeInfoListItem} from "@/scripts/useCanvasTools.ts";
 
 /**
  * 获取表单数据
@@ -28,7 +29,10 @@ const formData = reactive<ModelField>({
   direction: "3",
   offset: 0,
   maxOffset: 0,
-  fieldType: "3"
+  fieldType: "3",
+  rangeInfo: {
+    height: 0, id: "", width: 0, x: 0, y: 0
+  }
 })
 
 /**
@@ -47,9 +51,21 @@ function setFormData(data: ModelField) {
 }
 
 /**
+ * 设置范围信息
+ * @param rangeInfo
+ */
+function setRangeInfo(rangeInfo: RangeInfoListItem) {
+  formData.rangeInfo.height = rangeInfo.height
+  formData.rangeInfo.id = rangeInfo.id
+  formData.rangeInfo.width = rangeInfo.width
+  formData.rangeInfo.x = rangeInfo.x
+  formData.rangeInfo.y = rangeInfo.y
+}
+
+/**
  * 初始化表单
  */
-function initFormData(){
+function initFormData() {
   formData.field = ""
   formData.fieldName = ""
   formData.minSub = "1"
@@ -58,6 +74,7 @@ function initFormData(){
   formData.offset = 0
   formData.maxOffset = 0
 }
+
 // 主子表
 const minSubList = computed(() => {
   return dictionaryToList(MinSub, MinSubMap)
@@ -77,15 +94,15 @@ const rules = ref({
   field: [
     {
       required: true,
-      message:"请输入字段",
-      trigger:"blur"
+      message: "请输入字段",
+      trigger: "blur"
     }
   ],
   fieldName: [
     {
       required: true,
-      message:"请输入字段名",
-      trigger:"blur"
+      message: "请输入字段名",
+      trigger: "blur"
     }
   ]
 })
@@ -94,11 +111,12 @@ defineExpose({
   getFormData,
   setFormData,
   initFormData,
+  setRangeInfo,
 })
 </script>
 
 <template>
-  <el-form :rules="rules" :model="formData" label-width="100px" label-position="left">
+  <el-form :model="formData" :rules="rules" label-position="left" label-width="100px">
     <el-form-item label="字段" prop="field">
       <el-input v-model="formData.field"/>
     </el-form-item>
@@ -132,6 +150,6 @@ defineExpose({
   </el-form>
 </template>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 
 </style>

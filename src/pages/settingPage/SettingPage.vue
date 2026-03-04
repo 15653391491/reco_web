@@ -2,17 +2,17 @@
 import {Refresh, CirclePlus, DocumentChecked, Files} from "@element-plus/icons-vue";
 import ChooseRange from "@/components/comp/chooseRange/ChooseRange.vue";
 import {UploadFile} from "element-plus";
-import { ref} from "vue";
-import FieldForm from "@/components/forms/ModelFieldForm.vue";
-import {ModelField} from "@/scripts/modelTypes";
+import {ref} from "vue";
 import ModelFieldTable from "@/components/tables/modelFieldTable/ModelFieldTable.vue";
 import dayjs from "dayjs"
 import {usePackageDownload, type BlobToZipItem} from "@/scripts/usePackageDownload.ts";
 import JSZip from "jszip";
-import {RangeInfoListItem} from "@/scripts/canvasTools.ts";
+import {RangeInfoListItem, RangeInfo} from "@/scripts/useCanvasTools.ts";
 import ModelInfoForm from "@/components/forms/ModelInfoForm.vue";
+
 // 页面loading
 const loading = ref<boolean>(false)
+
 // --- 新增模板 ---
 
 // 模板加载完成标识
@@ -43,6 +43,8 @@ function addModel(file: UploadFile) {
   }
   img.src = imgUrl
 }
+
+// 模板信息表单
 const modelInfoForm = ref<ModelInfoForm>()
 
 /**
@@ -55,8 +57,7 @@ async function saveModel() {
     // 当前图片
     const currImg: HTMLImageElement = chooseRange.value.getCurrImg()
     const modelForm = modelInfoForm.value.modelForm
-    // 打包模型
-    await packageModel({
+    const packageJson = {
       name: modelForm.name,
       code: modelForm.code,
       version: "1.0.0",
@@ -65,7 +66,9 @@ async function saveModel() {
         img: "cover.png",
         data
       },
-    }, currImg)
+    }
+    // 打包模型
+    await packageModel(packageJson, currImg)
   }
 }
 
@@ -74,7 +77,7 @@ async function saveModel() {
  * @param json
  * @param img
  */
-async function packageModel(json: string, img: HTMLImageElement) {
+async function packageModel(json, img: HTMLImageElement) {
   loading.value = true
   // json打包
   const jsonBlob: Blob = createJsonBlob(json)
@@ -114,9 +117,6 @@ function addFieldTip() {
   tipVisiable.value = true
 }
 
-// 字段添加弹窗
-const filedVisiable = ref(false)
-
 // 当前区域信息
 const curr_rangeInfo = ref<RangeInfo>()
 
@@ -125,32 +125,25 @@ const curr_rangeInfo = ref<RangeInfo>()
  */
 function addField(rangeData: RangeInfo) {
   if (modelLoadedFlag.value) {
-    filedVisiable.value = true
+    modelFieldTable.value.handleAdd(rangeData)
     curr_rangeInfo.value = rangeData
   }
 }
 
-// 模板字段表单
-const fieldForm = ref()
-// 字段列表
+// 字段列表表格
 const modelFieldTable = ref()
 
-/**
- * 提交表单
- */
-function submitForm() {
-  const formData: ModelField = fieldForm.value.getFormData()
-  modelFieldTable.value.addRow({...formData, rangeInfo: curr_rangeInfo.value})
-  filedVisiable.value = false
-}
 
 //  --- 加载模板 ---
+// 当前模型
+const currModel = ref<UploadFile>()
 
 /**
  * 加载模板
  * @param file
  */
 async function loadModel(file: UploadFile) {
+  currModel.value = file
   loading.value = true
   const zip = new JSZip()
   const zipContent = await zip.loadAsync(file.raw)
@@ -199,12 +192,20 @@ function loadCoverData(imgData: ArrayBuffer) {
     modelLoadedFlag.value = true
   }
 }
+
+/**
+ * 重新加载模型
+ */
+function reloadModel() {
+  loadModel(currModel.value)
+}
 </script>
 
 <template>
   <div class="page flex flex-col">
     <!--  操作区域 start  -->
     <el-form inline>
+      <!--   选择模板 start   -->
       <el-form-item>
         <el-upload
             :auto-upload="false"
@@ -225,8 +226,10 @@ function loadCoverData(imgData: ArrayBuffer) {
           </template>
         </el-upload>
       </el-form-item>
+      <!--   选择模板 end   -->
+      <!--   重载模板 start   -->
       <el-form-item>
-        <el-button size="small">
+        <el-button size="small" @click="reloadModel">
           <template #icon>
             <el-icon>
               <refresh/>
@@ -235,6 +238,7 @@ function loadCoverData(imgData: ArrayBuffer) {
           <span>重载模板</span>
         </el-button>
       </el-form-item>
+      <!--   重载模板 end   -->
       <el-form-item>
         <el-upload
             :auto-upload="false"
@@ -272,7 +276,7 @@ function loadCoverData(imgData: ArrayBuffer) {
       <el-splitter-panel :min="500" size="35%">
         <div v-loading="loading" class="left flex flex-col">
           <span class="mb-5">模板样式</span>
-          <model-info-form ref="modelInfoForm" />
+          <model-info-form ref="modelInfoForm"/>
           <choose-range ref="chooseRange" @range-up="addField"/>
         </div>
       </el-splitter-panel>
@@ -285,7 +289,7 @@ function loadCoverData(imgData: ArrayBuffer) {
             <span>字段列表</span>
             <el-button size="small" type="primary" @click="addFieldTip">添加字段</el-button>
           </div>
-          <model-field-table class="mb-10" ref="modelFieldTable"/>
+          <model-field-table ref="modelFieldTable" class="mb-10"/>
           <!--     字段列表 end     -->
           <div class="flex flex-row align-center justify-between mb-10">
             <span>区域列表</span>
@@ -307,14 +311,6 @@ function loadCoverData(imgData: ArrayBuffer) {
       </el-tour-step>
     </el-tour>
     <!--  引导 end  -->
-    <!--  字段信息表单 start  -->
-    <el-dialog v-model="filedVisiable" title="字段信息">
-      <field-form ref="fieldForm"/>
-      <template #footer>
-        <el-button type="primary" @click="submitForm">确定</el-button>
-      </template>
-    </el-dialog>
-    <!--  字段信息表单 end  -->
   </div>
 </template>
 <style scoped>
