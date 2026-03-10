@@ -7,14 +7,13 @@ import {ElMessageBox} from "element-plus";
 import type {RangeInfoListItem} from "@/scripts/useCanvasTools.ts";
 
 // 表格数据
-const tableData = ref<Array<ModelField>>([])
+const tableData = ref<ModelField[]>([])
 const currRangeInfo = ref()
 
 /**
  * 添加行
  */
 function handleAdd(rangeInfo: RangeInfoListItem) {
-  console.log("rangeInfo", rangeInfo)
   currFormType.value = FormType.add
   visiable.value = true
   currRangeInfo.value = rangeInfo
@@ -41,6 +40,7 @@ function getTableData() {
  */
 function loadTableData(initData: Array<ModelField>) {
   tableData.value = initData
+  emit("change", tableData.value)
 }
 
 defineExpose({
@@ -81,12 +81,15 @@ const modelFieldForm = ref<ModelFieldForm>()
  */
 function handleSubmit() {
   const currData = JSON.parse(JSON.stringify(modelFieldForm.value.getFormData()))
+  console.log("currData", currData)
   switch (currFormType.value) {
     case FormType.add:
       tableData.value.push(currData)
+      emit("change", tableData.value)
       break
     case FormType.edit:
       tableData.value[currRowIndex.value] = currData
+      emit("change", tableData.value)
       break
     default:
       break
@@ -128,6 +131,9 @@ function handleEditOpened() {
   }
 }
 
+// 抛出事件
+const emit = defineEmits(["del", "close", "change"])
+
 /**
  * 删除行
  * @param index
@@ -135,8 +141,17 @@ function handleEditOpened() {
 function handleDelete(index: number) {
   ElMessageBox.confirm("确认要删除吗?")
       .then(() => {
+        emit("del", tableData.value[index])
         tableData.value.splice(index, 1)
+        emit("change", tableData.value)
       })
+}
+
+/**
+ * 处理对话框意外关闭
+ */
+function handleDialogClose() {
+  emit("close", tableData.value.length)
 }
 </script>
 <template>
@@ -172,7 +187,7 @@ function handleDelete(index: number) {
     </el-table>
     <!--  表格 end∂  -->
     <!--  字段信息表单 start  -->
-    <el-dialog v-model="visiable" :title="dialogTitle" @open="handleEditOpened">
+    <el-dialog v-model="visiable" :title="dialogTitle" @close="handleDialogClose" @open="handleEditOpened">
       <model-field-form ref="modelFieldForm"/>
       <template #footer>
         <el-button type="primary" @click="handleSubmit">确定</el-button>

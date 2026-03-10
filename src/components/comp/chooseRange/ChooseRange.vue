@@ -1,17 +1,28 @@
-<script setup lang="ts">
+<script lang="ts" setup>
+/**
+ * 图片框选组件
+ * @component ChooseRange
+ * @description 基于Canvas实现的图片区域框选组件
+ * @author yx
+ * @date 2026-03-06
+ */
+
 /**
  * 图片框选组件
  * @description 通过canvas实现
  */
 import {ref} from "vue";
-import {type RangeInfo, useCanvasTools, type RangeInfoListItem} from "@/scripts/useCanvasTools.ts"
+import {type RangeInfo, useCanvasTools, type RangeInfoListItem, StyleInfo} from "@/scripts/useCanvasTools.ts"
 import {useTools} from "@/scripts/useTools.ts";
+import {useRangeListExtends} from "@/components/comp/chooseRange/useRangeListExtends.ts";
+import {useSubRangeExtends} from "@/components/comp/chooseRange/useSubRangeExtends.ts";
+
 // --- 加载图片 ---
 // 画板
 const canvas = ref()
 
 // 绘制矩形 绘制图片
-const {drawRange, drawImg, currImg, scale} = useCanvasTools()
+const {drawRange, drawImg, currImg, getCurrImg} = useCanvasTools()
 
 /**
  * 加载图片
@@ -22,13 +33,25 @@ function loadImage(img: HTMLImageElement) {
   drawImg(img, ctx)
 }
 
-defineExpose({
-  loadImage,
-  getCurrImg,
-  loadRangeInfo,
-  loadImageFromModel
-})
-// --- 框选 ---
+// --- 框选区域相关方法 ---
+// 区域列表信息
+const rangeList = ref<RangeInfoListItem[]>([])
+// 框选区域宽
+const rangeWidth = ref(0)
+// 框选区域高
+const rangeHeight = ref(0)
+// 框选区域x
+const rangeX = ref(0)
+// 框选区域y
+const rangeY = ref(0)
+/**
+ * 框选相关扩展
+ */
+const  rangeListExtendMethods = useRangeListExtends(rangeList, reDraw)
+
+// 给区域设置id
+const {generateId} = useTools()
+// --- 手动框选 ---
 // 起始x
 const startX = ref(0)
 // 起始y
@@ -52,26 +75,6 @@ function handleMouseDown(event: MouseEvent) {
     startY.value = currentY
     startRange.value = true
   }
-}
-
-// 框选区域宽
-const rangeWidth = ref(0)
-// 框选区域高
-const rangeHeight = ref(0)
-// 框选区域x
-const rangeX = ref(0)
-// 框选区域y
-const rangeY = ref(0)
-
-/**
- * 重新绘制
- */
-function reDraw() {
-  const ctx = canvas.value.getContext("2d");
-  drawImg(currImg.value, ctx)
-  rangeList.value.forEach(range => {
-    drawRange(range, ctx)
-  })
 }
 
 /**
@@ -102,11 +105,6 @@ function handleMouseMove(event: MouseEvent) {
   }
 }
 
-const emit = defineEmits(["rangeUp"])
-// 区域列表信息
-const rangeList = ref<RangeInfoListItem[]>([])
-const {generateId} = useTools()
-
 /**
  * 鼠标抬起
  */
@@ -123,20 +121,22 @@ function handleMouseUp() {
   emit("rangeUp", rangeInfo)
 }
 
+
 /**
- * 加载区域信息列表
- * @param rangeInfoList
+ * 重新绘制
  */
-function loadRangeInfo(rangeInfoList: RangeInfoListItem[]) {
-  rangeList.value = rangeInfoList
+function reDraw() {
+  const ctx = canvas.value.getContext("2d");
+  drawImg(currImg.value, ctx)
+  rangeList.value.forEach(range => {
+    drawRange(range, ctx)
+  })
 }
 
 /**
- * 获取当前图片的base64格式
+ * 抛出事件
  */
-function getCurrImg() {
-  return currImg.value
-}
+const emit = defineEmits(["rangeUp"])
 
 /**
  * 从模型加载图片
@@ -146,18 +146,35 @@ function loadImageFromModel(image: HTMLImageElement) {
   currImg.value = image
   reDraw()
 }
+
+// --- 偏移指示框 ---
+const subRangeOffsetMethods = useSubRangeExtends((rangeInfo: RangeInfo, rangeStyle: StyleInfo) => {
+  const ctx = canvas.value.getContext("2d")
+  drawRange(rangeInfo, ctx, rangeStyle)
+})
+/**
+ * 暴露方法
+ */
+defineExpose({
+  loadImage,
+  getCurrImg,
+  loadImageFromModel,
+  reDraw,
+  ...rangeListExtendMethods,
+  ...subRangeOffsetMethods
+})
 </script>
 
 <template>
   <div>
     <canvas
-      @mousemove="handleMouseMove"
-      @mousedown="handleMouseDown"
-      @mouseup="handleMouseUp"
-      :width="550" :height="400" ref="canvas"></canvas>
+        ref="canvas"
+        :height="400"
+        :width="550"
+        @mousedown="handleMouseDown" @mousemove="handleMouseMove" @mouseup="handleMouseUp"></canvas>
   </div>
 </template>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 
 </style>
