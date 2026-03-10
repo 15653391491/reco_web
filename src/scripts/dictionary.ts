@@ -42,7 +42,7 @@ export const DirectionMap = {
     [Direction.right]: "右"
 }
 
-/**
+/*
  * 字段类型
  */
 export enum FieldType {
@@ -75,8 +75,9 @@ export const FieldTypeMap = {
  * @param dictionary
  * @param map
  */
-export function dictionaryToList(dictionary: object, map: object): object[] {
-    const result = []
+export function dictionaryToList(dictionary: object, map: any): object[] {
+    let result: any[];
+    result = [];
     Object.entries(dictionary).forEach(([key, value]) => {
         result.push({
             key,

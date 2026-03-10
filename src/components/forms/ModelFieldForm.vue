@@ -3,12 +3,12 @@ import {computed, reactive, ref} from "vue";
 import type {ModelField} from "@/scripts/modelTypes";
 import {
   dictionaryToList,
-  MinSubMap,
-  MinSub,
   Direction,
   DirectionMap,
   FieldType,
-  FieldTypeMap
+  FieldTypeMap,
+  MinSub,
+  MinSubMap
 } from "@/scripts/dictionary";
 import {RangeInfoListItem} from "@/scripts/useCanvasTools.ts";
 
@@ -24,12 +24,12 @@ function getFormData(): ModelField {
 const formData = reactive<ModelField>({
   field: "",
   fieldName: "",
-  minSub: "1",
+  minSub: MinSub.min,
   subName: "",
-  direction: "3",
+  direction: Direction.down,
   offset: 0,
   maxOffset: 0,
-  fieldType: "3",
+  fieldType: FieldType.text,
   rangeInfo: {
     height: 0, id: "", width: 0, x: 0, y: 0
   }
@@ -48,6 +48,19 @@ function setFormData(data: ModelField) {
   formData.direction = data.direction
   formData.offset = data.offset
   formData.maxOffset = data.maxOffset
+  formData.rangeInfo = data.rangeInfo
+}
+
+/**
+ * 设置范围信息
+ * @param rangeInfo
+ */
+function setRangeInfo(rangeInfo: RangeInfoListItem) {
+  formData.rangeInfo.height = rangeInfo.height
+  formData.rangeInfo.id = rangeInfo.id
+  formData.rangeInfo.width = rangeInfo.width
+  formData.rangeInfo.x = rangeInfo.x
+  formData.rangeInfo.y = rangeInfo.y
 }
 
 /**
@@ -68,11 +81,14 @@ function setRangeInfo(rangeInfo: RangeInfoListItem) {
 function initFormData() {
   formData.field = ""
   formData.fieldName = ""
-  formData.minSub = "1"
+  formData.minSub = MinSub.min
   formData.subName = ""
-  formData.direction = "3"
+  formData.direction = Direction.down
   formData.offset = 0
   formData.maxOffset = 0
+  formData.rangeInfo = {
+    height: 0, id: "", width: 0, x: 0, y: 0
+  }
 }
 
 // 主子表

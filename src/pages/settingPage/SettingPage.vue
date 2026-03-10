@@ -9,6 +9,7 @@ import {usePackageDownload, type BlobToZipItem} from "@/scripts/usePackageDownlo
 import JSZip from "jszip";
 import {RangeInfoListItem, RangeInfo} from "@/scripts/useCanvasTools.ts";
 import ModelInfoForm from "@/components/forms/ModelInfoForm.vue";
+import type {ModelField} from "@/scripts/modelTypes.ts";
 
 // 页面loading
 const loading = ref<boolean>(false)
@@ -169,6 +170,7 @@ function loadFormData(jsonText: string) {
   modelInfoForm.value.modelForm.name = jsonData.name
   modelInfoForm.value.modelForm.code = jsonData.code
   const tableData = jsonData.data.data
+
   modelFieldTable.value.loadTableData(tableData)
   const rangeInfoList: RangeInfoListItem[] = tableData.map(item => {
     return item.rangeInfo
@@ -190,6 +192,7 @@ function loadCoverData(imgData: ArrayBuffer) {
     chooseRange.value.loadImageFromModel(imgEl)
     URL.revokeObjectURL(blobUrl)
     modelLoadedFlag.value = true
+    handleModelFieldChange(currModelFieldList.value)
   }
 }
 
@@ -199,6 +202,40 @@ function loadCoverData(imgData: ArrayBuffer) {
 function reloadModel() {
   loadModel(currModel.value)
 }
+
+// --- 删除联动 ---
+/**
+ * 删除字段
+ * @param info
+ */
+function handleDelField(info: ModelField) {
+  chooseRange.value.delRange(info.rangeInfo.id)
+}
+
+/**
+ * 处理新增失败
+ * @param fieldLength
+ */
+function handleFailed(fieldLength: number) {
+  const rangeInfoListLength = chooseRange.value.getRangeInfoListLength()
+  if (fieldLength !== rangeInfoListLength) {
+    chooseRange.value.handleFailed()
+  }
+  handleModelFieldChange(currModelFieldList.value)
+}
+
+// 当前模型字段
+const currModelFieldList = ref<ModelField[]>([])
+
+/**
+ * 添加模型字段
+ * @param modelFieldList
+ */
+function handleModelFieldChange(modelFieldList: ModelField[]) {
+  chooseRange.value.drawOffsetRangeFromModelField(modelFieldList)
+  currModelFieldList.value = modelFieldList
+}
+
 </script>
 
 <template>
@@ -289,7 +326,12 @@ function reloadModel() {
             <span>字段列表</span>
             <el-button size="small" type="primary" @click="addFieldTip">添加字段</el-button>
           </div>
-          <model-field-table ref="modelFieldTable" class="mb-10"/>
+          <model-field-table
+              ref="modelFieldTable"
+              class="mb-10"
+              @change="handleModelFieldChange"
+              @close="handleFailed"
+              @del="handleDelField"/>
           <!--     字段列表 end     -->
           <div class="flex flex-row align-center justify-between mb-10">
             <span>区域列表</span>
