@@ -1,7 +1,7 @@
 {
   "name": "part-reco",
   "private": true,
-  "version": "0.3.14",
+  "version": "0.4.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -16,6 +16,8 @@
     "element-plus": "^2.13.2",
     "file-saver": "^2.0.5",
     "jszip": "^3.10.1",
+    "lodash": "^4.17.23",
+    "pages": "link:@/pages",
     "pinia": "^3.0.4",
     "sass-embedded": "^1.97.3",
     "sass-loader": "^16.0.6",

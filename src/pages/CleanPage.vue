@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script lang="ts" setup xmlns="http://www.w3.org/1999/html">
 /**
  * 模版识别界面
  * @description 根据模板识别
@@ -11,6 +11,7 @@ import {ElMessage, UploadFile} from "element-plus";
 import JSZip from "jszip";
 import {RangeInfoListItem, useCanvasTools} from "@/scripts/useCanvasTools.ts";
 import {useWebSocket} from "@/scripts/useWebsocket.ts";
+import {MinSub} from "@/scripts/dictionary.ts";
 
 // --- 加载模型 ---
 
@@ -33,10 +34,16 @@ async function handleLoadModel(file: UploadFile) {
   }
 }
 
+interface SubValue {
+  row: number,
+  value: string
+}
+
 interface Labels {
   field: string,
-  value: string,
-  fieldName: string
+  value: string | SubValue[],
+  fieldName: string,
+  minSub: MinSub
 }
 
 // 标签
@@ -119,9 +126,9 @@ onMounted(() => {
  * 重新连接
  */
 function reConnect() {
-  connect((event: MessageEvent<string>) => {
+  connect((event) => {
     recoLoading.value = false
-    recognizeResult.value = JSON.parse(event.data)
+    recognizeResult.value = JSON.parse(event.data as string)
   }, () => {
     ElMessage.warning("已断开")
   }, "ws://127.0.0.1:1213")
@@ -134,13 +141,13 @@ function reConnect() {
     <div class="choose-model flex flex-row justify-end mb-10">
       <span class="mr-5">{{ curr_model }}</span>
       <el-tag v-if="isConnected" class="mr-5" type="success">连接中</el-tag>
-      <el-button size="small" @click="reConnect" v-else class="mr-5 cursor-pointer" type="warning">重新连接</el-button>
+      <el-button v-else class="mr-5 cursor-pointer" size="small" type="warning" @click="reConnect">重新连接</el-button>
       <el-upload
-        :auto-upload="false"
-        action="#"
-        accept=".zip"
-        :show-file-list="false"
-        :on-change="handleLoadModel"
+          :auto-upload="false"
+          :on-change="handleLoadModel"
+          :show-file-list="false"
+          accept=".zip"
+          action="#"
       >
         <template #trigger>
           <el-button size="small" type="primary">
@@ -166,24 +173,24 @@ function reConnect() {
       <el-table-column label="操作"></el-table-column>
     </el-table>
     <!--  底部区域 start  -->
-    <div class="bottom flex flex-row " v-loading="recoLoading">
+    <div v-loading="recoLoading" class="bottom flex flex-row ">
       <!--   扫描区 start   -->
       <div class="sm flex flex-col mr-5">
         <!--    扫描区操作 start    -->
         <div class="mb-5 flex flex-row">
           <span class="label mr-10">扫描区</span>
           <el-upload
-            :auto-upload="false"
-            action="#"
-            accept="image/*"
-            :show-file-list="false"
-            :on-change="handleUploadImage"
+              :auto-upload="false"
+              :on-change="handleUploadImage"
+              :show-file-list="false"
+              accept="image/*"
+              action="#"
           >
             <template #trigger>
-              <el-button class="mr-5" type="primary" size="small">上传图片</el-button>
+              <el-button class="mr-5" size="small" type="primary">上传图片</el-button>
             </template>
           </el-upload>
-          <el-button @click="recognize" size="small" type="primary">识别</el-button>
+          <el-button size="small" type="primary" @click="recognize">识别</el-button>
         </div>
         <!--    扫描区操作 end    -->
         <reco-range ref="recoRange"/>
@@ -192,9 +199,20 @@ function reConnect() {
       <div class="flex flex-col">
         <div class="flex flex-col">
           <!--     扫描结果 start     -->
-          <el-descriptions title="扫描结果" :column="3" border>
-            <el-descriptions-item v-for="(label, index) in recognizeResult" :key="index" :label="label.fieldName">
+          <el-descriptions :column="3" border title="扫描结果">
+            <el-descriptions-item
+                v-for="(label, index) in recognizeResult"
+                :key="index"
+                :label="label.fieldName">
+              <span v-if="label.minSub===MinSub.min">
               {{ label.value }}
+              </span>
+              <div v-else>
+                <div v-for="row in label.value as SubValue[]" :key="row.row">
+                  <span>{{ row.row + 1 }}</span>.<span> {{ row.value }}</span>
+                  <br/>
+                </div>
+              </div>
             </el-descriptions-item>
           </el-descriptions>
           <!--     扫描结果 end     -->
@@ -205,7 +223,7 @@ function reConnect() {
   </div>
 </template>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 .page {
   padding-top: 0.94rem;
 

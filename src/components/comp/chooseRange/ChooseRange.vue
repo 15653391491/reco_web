@@ -47,7 +47,7 @@ const rangeY = ref(0)
 /**
  * 框选相关扩展
  */
-const  rangeListExtendMethods = useRangeListExtends(rangeList, reDraw)
+const rangeListExtendMethods = useRangeListExtends(rangeList, reDraw)
 
 // 给区域设置id
 const {generateId} = useTools()

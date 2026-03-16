@@ -25,3 +25,47 @@ export interface ModelField {
     fieldType: FieldType;
     rangeInfo: RangeInfoListItem;
 }
+
+
+/**
+ * 物品表格
+ */
+export interface ThingsTableItem {
+    /**
+     * 类型名称
+     */
+    typeName: string;
+
+    /**
+     * 计划数
+     */
+    planNumber: number | string;
+
+    /**
+     * 实际数
+     */
+    actualNumber: number | string;
+
+    /**
+     * 序列号
+     */
+    serialNumber: string | number;
+
+    /**
+     * 库位
+     */
+    warehouseLocation: string;
+}
+
+/**
+ * 识别结果项
+ */
+export interface DetectResultItem {
+    center_x: number;
+    center_y: number;
+    cls_name: string;
+    conf: number;
+    height: number;
+    type: number;
+    width: number;
+}

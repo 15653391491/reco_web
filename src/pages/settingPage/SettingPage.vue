@@ -236,6 +236,14 @@ function handleModelFieldChange(modelFieldList: ModelField[]) {
   currModelFieldList.value = modelFieldList
 }
 
+/**
+ * 字段变化
+ * @param modelFieldList
+ */
+function handleChange(modelFieldList: ModelField[]) {
+  chooseRange.value.reDraw()
+  handleModelFieldChange(modelFieldList)
+}
 </script>
 
 <template>
@@ -329,9 +337,10 @@ function handleModelFieldChange(modelFieldList: ModelField[]) {
           <model-field-table
               ref="modelFieldTable"
               class="mb-10"
-              @change="handleModelFieldChange"
+              @change="handleChange"
               @close="handleFailed"
-              @del="handleDelField"/>
+              @del="handleDelField"
+              @init="handleModelFieldChange"/>
           <!--     字段列表 end     -->
           <div class="flex flex-row align-center justify-between mb-10">
             <span>区域列表</span>

@@ -51,17 +51,6 @@ function setFormData(data: ModelField) {
   formData.rangeInfo = data.rangeInfo
 }
 
-/**
- * 设置范围信息
- * @param rangeInfo
- */
-function setRangeInfo(rangeInfo: RangeInfoListItem) {
-  formData.rangeInfo.height = rangeInfo.height
-  formData.rangeInfo.id = rangeInfo.id
-  formData.rangeInfo.width = rangeInfo.width
-  formData.rangeInfo.x = rangeInfo.x
-  formData.rangeInfo.y = rangeInfo.y
-}
 
 /**
  * 设置范围信息
