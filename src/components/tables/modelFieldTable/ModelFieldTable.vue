@@ -40,7 +40,7 @@ function getTableData() {
  */
 function loadTableData(initData: Array<ModelField>) {
   tableData.value = initData
-  emit("change", tableData.value)
+  emit("init", tableData.value)
 }
 
 defineExpose({
@@ -132,7 +132,7 @@ function handleEditOpened() {
 }
 
 // 抛出事件
-const emit = defineEmits(["del", "close", "change"])
+const emit = defineEmits(["del", "close", "change", "init"])
 
 /**
  * 删除行

@@ -2,7 +2,7 @@ import {onUnmounted, ref} from "vue";
 
 /**
  * 使用webSocket
- * @version 1.0.2
+ * @version 1.0.3
  * @return
  * - connect 连接方法
  * - send 发送消息
@@ -11,8 +11,10 @@ import {onUnmounted, ref} from "vue";
  * - isConnected 连接状态
  */
 export function useWebSocket() {
-    const client = ref(); // 连接客户端
-
+    // 连接客户端
+    const client = ref();
+    // 是否开启Debug模式
+    const DEBUG = ref(true);
 
     /**
      * 接受到的消息
@@ -58,22 +60,30 @@ export function useWebSocket() {
 
         // 连接成功
         client.value.onopen = () => {
-            console.log('WebSocket 连接已打开')
+            if (DEBUG.value) {
+                console.log('WebSocket 连接已打开')
+            }
             isConnected.value = true;
             messageList.value.push({from: "client", content: "成功连接到服务器"})
-            console.log("成功连接到服务器！")
+            if (DEBUG.value) {
+                console.log("成功连接到服务器！")
+            }
 
         }
         // 连接断开
         client.value.onclose = () => {
-            console.log('WebSocket 连接已关闭:')
+            if (DEBUG.value) {
+                console.log('WebSocket 连接已关闭:')
+            }
             isConnected.value = false;
             messageList.value.push({from: "client", content: "连接已关闭"})
             errCallback("连接已关闭")
         }
         // 监听消息接收事件
         client.value.onmessage = (event: MessageEvent) => {
-            console.log('收到消息:', event.data);
+            if (DEBUG.value) {
+                console.log('收到消息:', event.data);
+            }
             callback(event)
             messageList.value.push({from: "server", content: String(event.data)})
         };
@@ -117,6 +127,7 @@ export function useWebSocket() {
         send,
         messageList,
         disConnect,
-        isConnected
+        isConnected,
+        DEBUG
     }
 }
